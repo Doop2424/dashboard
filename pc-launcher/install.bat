@@ -1,40 +1,36 @@
 @echo off
-chcp 65001 >nul
 setlocal
-rem DoopRun v1.1 설치 — 대시보드 유틸리티 위젯에서 PC 프로그램을 실행하게 연결 (관리자 권한 불필요)
-rem 실행기(dooprun.ps1)는 이 파일 맨 아래에 들어 있어 이 파일 하나만 실행하면 된다.
+rem DoopRun v1.1 installer (ASCII only). Dashboard utility widget -> run PC programs. No admin rights needed.
 set "DEST=%LOCALAPPDATA%\DoopRun"
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "SELF=%~f0"
-
-echo [1/3] 실행기 설치 중... (%DEST%)
+echo.
+echo  DoopRun v1.1 setup
+echo  ------------------------------------------
+echo  [1/3] Installing launcher to %DEST%
 if not exist "%DEST%" mkdir "%DEST%"
 "%PS%" -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:SELF); $m='::'+'PS1DATA::'; $i=$t.LastIndexOf($m); $b=($t.Substring($i+$m.Length) -replace '\s',''); [IO.File]::WriteAllBytes((Join-Path $env:DEST 'dooprun.ps1'), [Convert]::FromBase64String($b))"
-if not exist "%DEST%\dooprun.ps1" (
-  echo 실행기 설치 실패 - 압축을 푼 뒤 install.bat 을 다시 실행해 주세요.
-  pause
-  exit /b 1
-)
-
-echo [2/3] dooprun:// 주소 등록 중...
+if not exist "%DEST%\dooprun.ps1" goto FAIL1
+echo  [2/3] Registering dooprun:// link
 reg add "HKCU\Software\Classes\dooprun" /ve /d "URL:DoopRun Protocol" /f >nul
 reg add "HKCU\Software\Classes\dooprun" /v "URL Protocol" /d "" /f >nul
 reg add "HKCU\Software\Classes\dooprun\shell\open\command" /ve /d "\"%PS%\" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%DEST%\dooprun.ps1\" \"%%1\"" /f >nul
-if errorlevel 1 (
-  echo 주소 등록 실패
-  pause
-  exit /b 1
-)
-
-echo [3/3] 완료 (100%%)
+if errorlevel 1 goto FAIL2
+echo  [3/3] Done - 100%%
 echo.
-echo 이제 대시보드 유틸리티 위젯의 PC 프로그램 버튼을 누르면 실행됩니다.
-echo  - 처음 한 번 크롬이 "DoopRun 열기"를 묻습니다. "항상 허용"을 체크하면 편합니다.
-echo  - 프로그램마다 처음 실행할 때 허용 여부를 한 번 묻습니다.
-echo  - 허용 목록: %DEST%\allow.txt  (메모장으로 지우면 허용 취소)
+echo  Now click a PC program button in the dashboard.
+echo  Chrome asks "Open DoopRun?" once - check "Always allow".
 echo.
 pause
 exit /b 0
+:FAIL1
+echo  FAILED: could not write %DEST%\dooprun.ps1
+pause
+exit /b 1
+:FAIL2
+echo  FAILED: registry entry
+pause
+exit /b 1
 
 ::PS1DATA::
 77u/IyBEb29wUnVuIHYxLjEg4oCUIOuMgOyLnOuztOuTnCDjgIzsnKDti7jrpqzti7DjgI0g7JyE
