@@ -116,6 +116,16 @@
            text-decoration:none;color:var(--ink);background:var(--soft);font-size:13.5px}
   .tools a:hover{border-color:var(--blue);color:var(--blue)}
   .tools a span{display:block;font-size:11px;color:var(--ink3)}
+  .tools a.pcapp{border-left:3px solid var(--blue)}
+  .tools a.pcapp::before{content:'PC';float:right;margin-left:8px;font-family:var(--mono);font-size:9px;
+         color:var(--blue);border:1px solid var(--blue);border-radius:2px;padding:0 3px;line-height:14px}
+  .tltype{flex:none;font-family:var(--mono);font-size:10px;border:1px solid var(--rule2);border-radius:2px;
+          padding:0 4px;color:var(--ink3)}
+  .tltype.pc-t{color:var(--blue);border-color:var(--blue)}
+  .tlform select{border:1px solid var(--rule2);border-radius:var(--r);padding:6px 6px;background:var(--soft);color:var(--ink)}
+  .tlhelp{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.6}
+  .tlhelp a{color:var(--blue)}
+  header .ver{font-family:var(--mono);font-size:10px;color:var(--barmut);margin-left:8px;cursor:help}
   .pending{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;
            color:var(--ink3);font-size:12.5px;gap:4px;text-align:center}
   .pending .p1{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
@@ -381,6 +391,7 @@
 
 <header>
   <span class="today" id="today"></span>
+  <span class="ver" id="ver" title="대시보드 버전 — v1.1: 유틸리티에 PC 프로그램 실행 추가, 위·아래 순서 이동"></span>
   <span class="sp"></span>
   <span class="sync" id="sync"></span>
   <span class="who" id="who"></span>
@@ -453,6 +464,9 @@ const SCHEDULE_URL = "https://doop2424.github.io/team-schedule/";
 // 유틸리티 런처 링크. 같은 저장소 파일은 상대경로, 다른 저장소는 전체 주소.
 // 처음 한 번만 쓰이는 기본 목록. 이후에는 위젯에서 직접 추가·삭제하며,
 // 그 내용이 계정에 저장된다.
+const DASH_VERSION = 'v1.1';
+// PC 프로그램 실행 연결(DoopRun) 설치 파일 — 같은 GitHub Pages 저장소의 pc-launcher 폴더
+const PC_SETUP_URL = 'pc-launcher/DoopRun-Setup-v1.0.zip';
 const TOOLS_DEFAULT = [
   {n:'근무시간 장부',    d:'출퇴근 · 수당',   href:'https://doop2424.github.io/worklog/'},
   {n:'일일 업무 기록부', d:'할일 · 히스토리', href:'https://doop2424.github.io/worklog/todo.html'},
@@ -508,6 +522,10 @@ function toast(m){
   clearTimeout(toast._t); toast._t = setTimeout(() => toastEl.classList.remove('on'), 2000);
 }
 function setSync(t){ $('#sync').textContent = t; }
+$('#ver').textContent = DASH_VERSION;
+// PC 프로그램 경로 → 실행 주소(dooprun://). 경로만 넘기고 실행 여부는 PC 쪽 허용 목록이 판단한다.
+function pcHref(path){ return 'dooprun://run/?p=' + encodeURIComponent(path); }
+function cleanPath(v){ return String(v || '').trim().replace(/^"+|"+$/g, '').trim(); }
 function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 const pad = (n) => String(n).padStart(2,'0');
 
@@ -738,24 +756,35 @@ function renderWeek(){
 }
 function renderLauncher(){
   if(toolsEdit){
-    return `<div class="tlhead"><span>유틸리티 관리</span>
-        <button class="cnav" id="tlDone">완료</button></div>
-      ${tools.map((t, i) => `<div class="tlrow">
+    return `<div class="tlhead"><span>유틸리티 관리 · 웹 링크와 PC 프로그램</span>
+        <button class="cnav" id="tlDone" title="관리 화면 닫기">완료</button></div>
+      ${tools.map((t, i) => {
+        const pc = t.type === 'pc';
+        return `<div class="tlrow">
+        <span class="tltype${pc ? ' pc-t' : ''}" title="${pc ? 'PC 프로그램' : '웹 링크'}">${pc ? 'PC' : '웹'}</span>
         <span class="tlname">${esc(t.n)}</span>
-        <span class="tlurl">${esc(t.href)}</span>
-        <button class="cnav" data-tl-up="${i}" title="위로">&uarr;</button>
-        <button class="del" data-tl-del="${i}" title="삭제">&#10005;</button></div>`).join('')
+        <span class="tlurl" title="${esc(pc ? t.path : t.href)}">${esc(pc ? t.path : t.href)}</span>
+        <button class="cnav" data-tl-up="${i}" title="위로 이동"${i === 0 ? ' disabled' : ''}>&uarr;</button>
+        <button class="cnav" data-tl-down="${i}" title="아래로 이동"${i === tools.length - 1 ? ' disabled' : ''}>&darr;</button>
+        <button class="del" data-tl-del="${i}" title="삭제">&#10005;</button></div>`;
+      }).join('')
         || '<div class="empty">등록된 유틸리티가 없습니다.</div>'}
       <div class="tlform">
-        <input id="tlName" placeholder="이름 (예: 진행현황 관리)">
-        <input id="tlDesc" placeholder="설명 (선택)">
-        <input id="tlUrl" placeholder="https://doop2424.github.io/...">
-        <button class="ebtn" id="tlAdd">추가</button>
-      </div>`;
+        <select id="tlType" title="웹 링크 또는 내 PC의 실행파일 중 선택">
+          <option value="web">웹 링크</option><option value="pc">PC 프로그램</option></select>
+        <input id="tlName" placeholder="이름 (예: 진행현황 관리)" title="버튼에 보일 이름">
+        <input id="tlDesc" placeholder="설명 (선택)" title="이름 아래 작은 글씨">
+        <input id="tlUrl" placeholder="https://doop2424.github.io/..." title="웹 주소 또는 실행파일 경로">
+        <button class="ebtn" id="tlAdd" title="목록에 추가">추가</button>
+      </div>
+      <div class="tlhelp">PC 프로그램: 탐색기에서 파일을 Shift+우클릭 → 「경로로 복사」 후 붙여넣기 (.exe · .lnk · 폴더 가능).
+        처음 한 번 <a href="${PC_SETUP_URL}" title="PC에서 압축을 풀고 install.bat 실행">PC 연결 설치 파일</a>을 설치해야 합니다.
+        프로그램마다 처음 실행할 때 PC에서 허용 여부를 한 번 묻습니다.</div>`;
   }
-  return `<div class="tools">` + tools.map(t =>
-      `<a href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.n)}<span>${esc(t.d || '')}</span></a>`).join('')
-    + `<button class="tooladd" id="tlEdit" title="유틸리티 추가·삭제">+</button></div>`;
+  return `<div class="tools">` + tools.map(t => t.type === 'pc'
+      ? `<a class="pcapp" href="${esc(pcHref(t.path))}" data-pc="1" title="PC에서 실행: ${esc(t.path)}">${esc(t.n)}<span>${esc(t.d || '')}</span></a>`
+      : `<a href="${esc(t.href)}" target="_blank" rel="noopener" title="${esc(t.href)}">${esc(t.n)}<span>${esc(t.d || '')}</span></a>`).join('')
+    + `<button class="tooladd" id="tlEdit" title="유틸리티 추가·삭제·순서변경">+</button></div>`;
 }
 /* ── 진행중인 업무 현황 ───────────────────────────────── */
 const STATUS = [
@@ -1824,6 +1853,12 @@ function setEdit(v){
   if(!v) picker.classList.remove('open');
 }
 // 직접 정의 위젯의 제목·내용 편집 (재렌더 없이 상태만 갱신)
+grid.addEventListener('change', (e) => {
+  if(e.target.id !== 'tlType') return;
+  const u = document.getElementById('tlUrl');
+  if(u) u.placeholder = e.target.value === 'pc'
+    ? 'C:\\Program Files\\...\\프로그램.exe' : 'https://doop2424.github.io/...';
+});
 grid.addEventListener('input', (e) => {
   const el = e.target.closest('.w'); if(!el) return;
   const item = layout[+el.dataset.i]; if(!item || item.id !== 'custom') return;
@@ -1921,7 +1956,15 @@ grid.addEventListener('click', (e) => {
   if(e.target.id === 'tlAdd'){
     const n = (document.getElementById('tlName') || {}).value || '';
     const d2 = (document.getElementById('tlDesc') || {}).value || '';
+    const ty = (document.getElementById('tlType') || {}).value || 'web';
     let u = (document.getElementById('tlUrl') || {}).value || '';
+    if(ty === 'pc'){
+      u = cleanPath(u);
+      if(!n.trim() || !u){ toast('이름과 실행파일 경로를 입력하세요.'); return; }
+      if(!/^([A-Za-z]:\\|\\\\)/.test(u)){ toast('경로는 C:\\... 형식으로 입력하세요.'); return; }
+      tools.push({n:n.trim(), d:d2.trim(), type:'pc', path:u});
+      saveLayout(); refreshWidget('launcher'); return;
+    }
     u = u.trim();
     if(!n.trim() || !u){ toast('이름과 주소를 입력하세요.'); return; }
     if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
@@ -1938,6 +1981,13 @@ grid.addEventListener('click', (e) => {
     if(i > 0){ const t = tools[i]; tools[i] = tools[i-1]; tools[i-1] = t; saveLayout(); refreshWidget('launcher'); }
     return;
   }
+  if(e.target.dataset.tlDown){
+    const i = +e.target.dataset.tlDown;
+    if(i < tools.length - 1){ const t = tools[i]; tools[i] = tools[i+1]; tools[i+1] = t; saveLayout(); refreshWidget('launcher'); }
+    return;
+  }
+  const pcA = e.target.closest('a[data-pc]');
+  if(pcA){ toast('PC에서 실행 요청을 보냈습니다 — 처음엔 크롬이 「열기」를 묻습니다.'); }
   // ── 일정 계획 ──
   if(e.target.dataset.plNav != null){
     const n = +e.target.dataset.plNav;
