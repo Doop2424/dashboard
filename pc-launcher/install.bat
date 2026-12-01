@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal
-rem DoopRun v1.0 설치 — 대시보드 유틸리티 위젯에서 PC 프로그램을 실행하게 연결 (관리자 권한 불필요)
+rem DoopRun v1.1 설치 — 대시보드 유틸리티 위젯에서 PC 프로그램을 실행하게 연결 (관리자 권한 불필요)
 set "DEST=%LOCALAPPDATA%\DoopRun"
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 
