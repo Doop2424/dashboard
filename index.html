@@ -119,7 +119,8 @@
   .tools a.pcapp{border-left:3px solid var(--blue)}
   .tools a.pcapp::before{content:'PC';float:right;margin-left:8px;font-family:var(--mono);font-size:9px;
          color:var(--blue);border:1px solid var(--blue);border-radius:2px;padding:0 3px;line-height:14px}
-  .tlsec + .tlsec{margin-top:10px}
+  .tlwrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-start}
+  .tlsec{flex:0 1 auto;min-width:0;border:1px solid var(--rule2);border-radius:var(--r);padding:7px 9px 9px}
   .tlcat{font-size:11.5px;font-weight:600;color:var(--ink3);margin:0 0 6px;letter-spacing:.02em}
   .tlcatrow{display:flex;align-items:center;gap:6px;margin:12px 0 2px;padding:4px 6px;font-size:12.5px;
             font-weight:700;background:var(--soft);border-radius:var(--r)}
@@ -400,7 +401,7 @@
 
 <header>
   <span class="today" id="today"></span>
-  <span class="ver" id="ver" title="대시보드 버전 — v1.3: 유틸리티 카테고리 구역·등록정보 수정 · v1.2: PC 프로그램을 명령어 한 줄(옵션 포함)로 등록 · v1.1: PC 프로그램 실행, 위·아래 순서 이동"></span>
+  <span class="ver" id="ver" title="대시보드 버전 — v1.4: 카테고리 구역 좌우 배치 · v1.3: 유틸리티 카테고리 구역·등록정보 수정 · v1.2: PC 프로그램을 명령어 한 줄(옵션 포함)로 등록 · v1.1: PC 프로그램 실행, 위·아래 순서 이동"></span>
   <span class="sp"></span>
   <span class="sync" id="sync"></span>
   <span class="who" id="who"></span>
@@ -473,7 +474,7 @@ const SCHEDULE_URL = "https://doop2424.github.io/team-schedule/";
 // 유틸리티 런처 링크. 같은 저장소 파일은 상대경로, 다른 저장소는 전체 주소.
 // 처음 한 번만 쓰이는 기본 목록. 이후에는 위젯에서 직접 추가·삭제하며,
 // 그 내용이 계정에 저장된다.
-const DASH_VERSION = 'v1.3';
+const DASH_VERSION = 'v1.4';
 // PC 프로그램 실행 연결(DoopRun) 설치 파일 — 같은 GitHub Pages 저장소의 pc-launcher 폴더
 const PC_SETUP_URL = 'pc-launcher/DoopRun-Setup-v1.1.zip';
 const TOOLS_DEFAULT = [
@@ -851,9 +852,10 @@ function renderLauncher(){
   const add = `<button class="tooladd" id="tlEdit" title="유틸리티 추가·수정·삭제·순서변경">+</button>`;
   if(cats.length <= 1)   // 카테고리가 하나뿐이면 제목 없이 예전처럼
     return `<div class="tools">` + tools.map(btn).join('') + add + `</div>`;
-  return cats.map((c, ci) => `<div class="tlsec"><div class="tlcat">${esc(c)}</div><div class="tools">`
-      + tools.filter(t => catOf(t) === c).map(btn).join('')
-      + (ci === cats.length - 1 ? add : '') + `</div></div>`).join('');
+  // 카테고리 구역은 좌우로 나란히 놓고, 폭이 모자라면 다음 줄로 넘어간다
+  return `<div class="tlwrap">` + cats.map(c => `<div class="tlsec"><div class="tlcat">${esc(c)}</div><div class="tools">`
+      + tools.filter(t => catOf(t) === c).map(btn).join('') + `</div></div>`).join('')
+      + add + `</div>`;
 }
 /* ── 진행중인 업무 현황 ───────────────────────────────── */
 const STATUS = [
