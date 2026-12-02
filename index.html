@@ -119,6 +119,15 @@
   .tools a.pcapp{border-left:3px solid var(--blue)}
   .tools a.pcapp::before{content:'PC';float:right;margin-left:8px;font-family:var(--mono);font-size:9px;
          color:var(--blue);border:1px solid var(--blue);border-radius:2px;padding:0 3px;line-height:14px}
+  .tlsec + .tlsec{margin-top:10px}
+  .tlcat{font-size:11.5px;font-weight:600;color:var(--ink3);margin:0 0 6px;letter-spacing:.02em}
+  .tlcatrow{display:flex;align-items:center;gap:6px;margin:12px 0 2px;padding:4px 6px;font-size:12.5px;
+            font-weight:700;background:var(--soft);border-radius:var(--r)}
+  .tlcatrow:first-of-type{margin-top:0}
+  .tlcatrow .sp{flex:1}
+  .tlcatrow .cnt{font-weight:400;color:var(--ink3);font-size:11px}
+  .tlrow.on{background:var(--soft)}
+  .tlform .tlbtns{display:flex;gap:6px}
   .tltype{flex:none;font-family:var(--mono);font-size:10px;border:1px solid var(--rule2);border-radius:2px;
           padding:0 4px;color:var(--ink3)}
   .tltype.pc-t{color:var(--blue);border-color:var(--blue)}
@@ -391,7 +400,7 @@
 
 <header>
   <span class="today" id="today"></span>
-  <span class="ver" id="ver" title="대시보드 버전 — v1.2: PC 프로그램을 명령어 한 줄(옵션 포함)로 등록 · v1.1: PC 프로그램 실행, 위·아래 순서 이동"></span>
+  <span class="ver" id="ver" title="대시보드 버전 — v1.3: 유틸리티 카테고리 구역·등록정보 수정 · v1.2: PC 프로그램을 명령어 한 줄(옵션 포함)로 등록 · v1.1: PC 프로그램 실행, 위·아래 순서 이동"></span>
   <span class="sp"></span>
   <span class="sync" id="sync"></span>
   <span class="who" id="who"></span>
@@ -464,7 +473,7 @@ const SCHEDULE_URL = "https://doop2424.github.io/team-schedule/";
 // 유틸리티 런처 링크. 같은 저장소 파일은 상대경로, 다른 저장소는 전체 주소.
 // 처음 한 번만 쓰이는 기본 목록. 이후에는 위젯에서 직접 추가·삭제하며,
 // 그 내용이 계정에 저장된다.
-const DASH_VERSION = 'v1.2';
+const DASH_VERSION = 'v1.3';
 // PC 프로그램 실행 연결(DoopRun) 설치 파일 — 같은 GitHub Pages 저장소의 pc-launcher 폴더
 const PC_SETUP_URL = 'pc-launcher/DoopRun-Setup-v1.1.zip';
 const TOOLS_DEFAULT = [
@@ -540,6 +549,25 @@ function splitCmd(v){
   return {path:cleanPath(v), args:''};
 }
 function cmdText(t){ return t.args ? `"${t.path}" ${t.args}` : t.path; }
+// ── 유틸리티 카테고리: 항목의 c 값. 카테고리 순서 = 목록에 처음 나오는 순서 ──
+const TL_BASE = '기본';
+function catOf(t){ return (t && t.c) || TL_BASE; }
+function toolCats(){ const o = []; tools.forEach(t => { const c = catOf(t); if(!o.includes(c)) o.push(c); }); return o; }
+// 같은 카테고리끼리 붙어 있도록 정렬(카테고리 순서와 카테고리 안 순서는 유지)
+function groupTools(){
+  const order = toolCats();
+  const out = [];
+  order.forEach(c => tools.forEach(t => { if(catOf(t) === c) out.push(t); }));
+  tools.splice(0, tools.length, ...out);
+}
+function moveCat(c, dir){
+  const order = toolCats(), i = order.indexOf(c), j = i + dir;
+  if(i < 0 || j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  const out = [];
+  order.forEach(x => tools.forEach(t => { if(catOf(t) === x) out.push(t); }));
+  tools.splice(0, tools.length, ...out);
+}
 function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 const pad = (n) => String(n).padStart(2,'0');
 
@@ -624,6 +652,7 @@ let projects = [];                                 // worklogs/{uid}.projects
 let layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
 let tools = JSON.parse(JSON.stringify(TOOLS_DEFAULT));
 let toolsEdit = false;
+let toolsEditIdx = -1;                             // 수정 중인 유틸리티 번호 (-1 = 새로 추가)
 let isAdmin = false;
 let defaults = {widgets:null, tools:null, hidden:[]};   // config/defaults (관리자가 정함)
 let adminOpen = false;
@@ -769,37 +798,62 @@ function renderWeek(){
     <div class="kv" style="margin-top:10px"><span>할일</span><b>${done} / ${total}</b></div>`;
 }
 function renderLauncher(){
+  groupTools();
+  const cats = toolCats();
   if(toolsEdit){
-    return `<div class="tlhead"><span>유틸리티 관리 · 웹 링크와 PC 프로그램</span>
-        <button class="cnav" id="tlDone" title="관리 화면 닫기">완료</button></div>
-      ${tools.map((t, i) => {
-        const pc = t.type === 'pc';
-        return `<div class="tlrow">
+    const ed = toolsEditIdx >= 0 ? tools[toolsEditIdx] : null;
+    const edPc = ed && ed.type === 'pc';
+    let h = `<div class="tlhead"><span>유틸리티 관리 · 카테고리별 웹 링크와 PC 프로그램</span>
+        <button class="cnav" id="tlDone" title="관리 화면 닫기">완료</button></div>`;
+    cats.forEach((c, ci) => {
+      const idx = tools.map((t, i) => i).filter(i => catOf(tools[i]) === c);
+      h += `<div class="tlcatrow"><span>${esc(c)}</span><span class="cnt">${idx.length}개</span><span class="sp"></span>
+        <button class="cnav" data-tlc-up="${esc(c)}" title="카테고리를 위로"${ci === 0 ? ' disabled' : ''}>&uarr;</button>
+        <button class="cnav" data-tlc-down="${esc(c)}" title="카테고리를 아래로"${ci === cats.length - 1 ? ' disabled' : ''}>&darr;</button>
+        <button class="cnav" data-tlc-ren="${esc(c)}" title="카테고리 이름 바꾸기">&#9998;</button>
+        ${c === TL_BASE ? '' : `<button class="del" data-tlc-del="${esc(c)}" title="카테고리 삭제 (항목은 「${TL_BASE}」으로 이동)">&#10005;</button>`}
+        </div>`;
+      idx.forEach((i, k) => {
+        const t = tools[i], pc = t.type === 'pc';
+        h += `<div class="tlrow${i === toolsEditIdx ? ' on' : ''}">
         <span class="tltype${pc ? ' pc-t' : ''}" title="${pc ? 'PC 프로그램' : '웹 링크'}">${pc ? 'PC' : '웹'}</span>
         <span class="tlname">${esc(t.n)}</span>
         <span class="tlurl" title="${esc(pc ? cmdText(t) : t.href)}">${esc(pc ? cmdText(t) : t.href)}</span>
-        <button class="cnav" data-tl-up="${i}" title="위로 이동"${i === 0 ? ' disabled' : ''}>&uarr;</button>
-        <button class="cnav" data-tl-down="${i}" title="아래로 이동"${i === tools.length - 1 ? ' disabled' : ''}>&darr;</button>
+        <button class="cnav" data-tl-up="${i}" title="위로 이동 (같은 카테고리 안)"${k === 0 ? ' disabled' : ''}>&uarr;</button>
+        <button class="cnav" data-tl-down="${i}" title="아래로 이동 (같은 카테고리 안)"${k === idx.length - 1 ? ' disabled' : ''}>&darr;</button>
+        <button class="cnav" data-tl-edit="${i}" title="등록정보 수정">&#9998;</button>
         <button class="del" data-tl-del="${i}" title="삭제">&#10005;</button></div>`;
-      }).join('')
-        || '<div class="empty">등록된 유틸리티가 없습니다.</div>'}
-      <div class="tlform">
+      });
+    });
+    if(!tools.length) h += '<div class="empty">등록된 유틸리티가 없습니다.</div>';
+    h += `<div class="tlform">
         <select id="tlType" title="웹 링크 또는 내 PC의 실행파일 중 선택">
-          <option value="web">웹 링크</option><option value="pc">PC 프로그램</option></select>
-        <input id="tlName" placeholder="이름 (예: 진행현황 관리)" title="버튼에 보일 이름">
-        <input id="tlDesc" placeholder="설명 (선택)" title="이름 아래 작은 글씨">
-        <input id="tlUrl" placeholder="https://doop2424.github.io/..." title="웹 주소, 또는 PC 프로그램 경로·실행 명령어 한 줄">
-        <button class="ebtn" id="tlAdd" title="목록에 추가">추가</button>
+          <option value="web"${edPc ? '' : ' selected'}>웹 링크</option><option value="pc"${edPc ? ' selected' : ''}>PC 프로그램</option></select>
+        <input id="tlCat" list="tlCatList" placeholder="카테고리 (비우면 ${TL_BASE})" title="기존 카테고리를 고르거나 새 이름을 입력" value="${esc(ed ? (ed.c || '') : '')}">
+        <datalist id="tlCatList">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+        <input id="tlName" placeholder="이름 (예: 진행현황 관리)" title="버튼에 보일 이름" value="${esc(ed ? ed.n : '')}">
+        <input id="tlDesc" placeholder="설명 (선택)" title="이름 아래 작은 글씨" value="${esc(ed ? (ed.d || '') : '')}">
+        <input id="tlUrl" placeholder="${edPc ? 'C:\\...\\프로그램.exe  (옵션 포함 명령어도 가능)' : 'https://doop2424.github.io/...'}" title="웹 주소, 또는 PC 프로그램 경로·실행 명령어 한 줄" value="${esc(ed ? (edPc ? cmdText(ed) : ed.href) : '')}">
+        <span class="tlbtns">${ed
+          ? `<button class="ebtn" id="tlAdd" title="수정 내용 저장">저장</button><button class="ebtn" id="tlCancel" title="수정 취소">취소</button>`
+          : `<button class="ebtn" id="tlAdd" title="목록에 추가">추가</button>`}</span>
       </div>
-      <div class="tlhelp">PC 프로그램: 탐색기에서 파일을 Shift+우클릭 → 「경로로 복사」 후 붙여넣기 (.exe · .lnk · 폴더 가능).
+      <div class="tlhelp">카테고리: 칸에 새 이름을 쓰면 새 카테고리가 생깁니다. ✎로 등록정보·카테고리를 수정합니다.<br>
+        PC 프로그램: 탐색기에서 파일을 Shift+우클릭 → 「경로로 복사」 후 붙여넣기 (.exe · .lnk · 폴더 가능).
         평소 쓰는 실행 명령어가 있으면 옵션까지 한 줄 그대로 붙여넣어도 됩니다.
         처음 한 번 <a href="${PC_SETUP_URL}" title="PC에서 압축을 풀고 install.bat 실행">PC 연결 설치 파일(v1.1)</a>을 설치해야 합니다. v1.0을 설치했다면 다시 설치하세요.
         프로그램마다 처음 실행할 때 PC에서 허용 여부를 한 번 묻습니다.</div>`;
+    return h;
   }
-  return `<div class="tools">` + tools.map(t => t.type === 'pc'
+  const btn = t => t.type === 'pc'
       ? `<a class="pcapp" href="${esc(pcHref(t.path, t.args))}" data-pc="1" title="PC에서 실행: ${esc(cmdText(t))}">${esc(t.n)}<span>${esc(t.d || '')}</span></a>`
-      : `<a href="${esc(t.href)}" target="_blank" rel="noopener" title="${esc(t.href)}">${esc(t.n)}<span>${esc(t.d || '')}</span></a>`).join('')
-    + `<button class="tooladd" id="tlEdit" title="유틸리티 추가·삭제·순서변경">+</button></div>`;
+      : `<a href="${esc(t.href)}" target="_blank" rel="noopener" title="${esc(t.href)}">${esc(t.n)}<span>${esc(t.d || '')}</span></a>`;
+  const add = `<button class="tooladd" id="tlEdit" title="유틸리티 추가·수정·삭제·순서변경">+</button>`;
+  if(cats.length <= 1)   // 카테고리가 하나뿐이면 제목 없이 예전처럼
+    return `<div class="tools">` + tools.map(btn).join('') + add + `</div>`;
+  return cats.map((c, ci) => `<div class="tlsec"><div class="tlcat">${esc(c)}</div><div class="tools">`
+      + tools.filter(t => catOf(t) === c).map(btn).join('')
+      + (ci === cats.length - 1 ? add : '') + `</div></div>`).join('');
 }
 /* ── 진행중인 업무 현황 ───────────────────────────────── */
 const STATUS = [
@@ -1967,41 +2021,70 @@ grid.addEventListener('click', (e) => {
   if(e.target.id === 'projAdd'){ addProject(); return; }
   // ── 유틸리티 런처 관리 ──
   if(e.target.id === 'tlEdit'){ toolsEdit = true; refreshWidget('launcher'); return; }
-  if(e.target.id === 'tlDone'){ toolsEdit = false; refreshWidget('launcher'); return; }
+  if(e.target.id === 'tlDone'){ toolsEdit = false; toolsEditIdx = -1; refreshWidget('launcher'); return; }
+  if(e.target.id === 'tlCancel'){ toolsEditIdx = -1; refreshWidget('launcher'); return; }
   if(e.target.id === 'tlAdd'){
-    const n = (document.getElementById('tlName') || {}).value || '';
-    const d2 = (document.getElementById('tlDesc') || {}).value || '';
-    const ty = (document.getElementById('tlType') || {}).value || 'web';
-    let u = (document.getElementById('tlUrl') || {}).value || '';
+    const val = id => ((document.getElementById(id) || {}).value || '').trim();
+    const n = val('tlName'), d2 = val('tlDesc'), ty = val('tlType') || 'web', cat = val('tlCat');
+    let u = val('tlUrl'), it;
     if(ty === 'pc'){
       const c = splitCmd(u);
-      if(!n.trim() || !c.path){ toast('이름과 실행파일 경로를 입력하세요.'); return; }
+      if(!n || !c.path){ toast('이름과 실행파일 경로를 입력하세요.'); return; }
       if(!/^([A-Za-z]:\\|\\\\)/.test(c.path)){ toast('경로는 C:\\... 형식으로 입력하세요.'); return; }
-      const it = {n:n.trim(), d:d2.trim(), type:'pc', path:c.path};
+      it = {n, d:d2, type:'pc', path:c.path};
       if(c.args) it.args = c.args;
-      tools.push(it);
-      saveLayout(); refreshWidget('launcher'); return;
+    } else {
+      if(!n || !u){ toast('이름과 주소를 입력하세요.'); return; }
+      if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      it = {n, d:d2, href:u};
     }
-    u = u.trim();
-    if(!n.trim() || !u){ toast('이름과 주소를 입력하세요.'); return; }
-    if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
-    tools.push({n:n.trim(), d:d2.trim(), href:u});
+    if(cat && cat !== TL_BASE) it.c = cat;
+    if(toolsEditIdx >= 0 && tools[toolsEditIdx]){
+      const old = tools[toolsEditIdx];
+      if(catOf(old) === catOf(it)) tools[toolsEditIdx] = it;            // 같은 카테고리면 자리 유지
+      else { tools.splice(toolsEditIdx, 1); tools.push(it); }          // 옮기면 새 카테고리 끝으로
+      toast('수정했습니다.');
+    } else tools.push(it);
+    toolsEditIdx = -1;
     saveLayout(); refreshWidget('launcher'); return;
+  }
+  if(e.target.dataset.tlEdit){
+    toolsEditIdx = +e.target.dataset.tlEdit; refreshWidget('launcher');
+    const f = document.getElementById('tlName'); if(f){ f.scrollIntoView({block:'nearest'}); f.focus(); }
+    return;
   }
   if(e.target.dataset.tlDel){
     const i = +e.target.dataset.tlDel;
     if(!confirm(`"${tools[i].n}" 을(를) 목록에서 지울까요?`)) return;
-    tools.splice(i, 1); saveLayout(); refreshWidget('launcher'); return;
+    tools.splice(i, 1); toolsEditIdx = -1; saveLayout(); refreshWidget('launcher'); return;
   }
-  if(e.target.dataset.tlUp){
-    const i = +e.target.dataset.tlUp;
-    if(i > 0){ const t = tools[i]; tools[i] = tools[i-1]; tools[i-1] = t; saveLayout(); refreshWidget('launcher'); }
+  if(e.target.dataset.tlUp || e.target.dataset.tlDown){
+    const i = +(e.target.dataset.tlUp || e.target.dataset.tlDown), j = i + (e.target.dataset.tlUp ? -1 : 1);
+    if(tools[j] && catOf(tools[j]) === catOf(tools[i])){
+      [tools[i], tools[j]] = [tools[j], tools[i]];
+      if(toolsEditIdx === i) toolsEditIdx = j; else if(toolsEditIdx === j) toolsEditIdx = i;
+      saveLayout(); refreshWidget('launcher');
+    }
     return;
   }
-  if(e.target.dataset.tlDown){
-    const i = +e.target.dataset.tlDown;
-    if(i < tools.length - 1){ const t = tools[i]; tools[i] = tools[i+1]; tools[i+1] = t; saveLayout(); refreshWidget('launcher'); }
-    return;
+  if(e.target.dataset.tlcUp || e.target.dataset.tlcDown){
+    const ed = tools[toolsEditIdx];
+    moveCat(e.target.dataset.tlcUp || e.target.dataset.tlcDown, e.target.dataset.tlcUp ? -1 : 1);
+    toolsEditIdx = ed ? tools.indexOf(ed) : -1;
+    saveLayout(); refreshWidget('launcher'); return;
+  }
+  if(e.target.dataset.tlcRen){
+    const c = e.target.dataset.tlcRen;
+    const nn = (prompt(`「${c}」 카테고리의 새 이름`, c) || '').trim();
+    if(!nn || nn === c) return;
+    tools.forEach(t => { if(catOf(t) === c){ if(nn === TL_BASE) delete t.c; else t.c = nn; } });
+    saveLayout(); refreshWidget('launcher'); return;
+  }
+  if(e.target.dataset.tlcDel){
+    const c = e.target.dataset.tlcDel;
+    if(!confirm(`「${c}」 카테고리를 지울까요? 안의 항목은 「${TL_BASE}」으로 옮겨집니다.`)) return;
+    tools.forEach(t => { if(catOf(t) === c) delete t.c; });
+    saveLayout(); refreshWidget('launcher'); return;
   }
   const pcA = e.target.closest('a[data-pc]');
   if(pcA){ toast('PC에서 실행 요청을 보냈습니다 — 처음엔 크롬이 「열기」를 묻습니다.'); }
