@@ -242,7 +242,8 @@ public class CardWidget extends AppWidgetProvider {
     /** 위젯 왼쪽 위에 보이는 글: 장면 이름, 별표, 고를 수 있다는 표시. */
     private static String label(JSONObject o) {
         String st = stars(o.optInt("f", 0));
-        return o.optString("s", "생존영어") + (st.isEmpty() ? "" : " " + st) + " ▾";
+        // 별을 앞에 둔다. 장면 이름이 길어 뒤가 잘려도 별은 보이게 하기 위해서다.
+        return (st.isEmpty() ? "" : st + " ") + o.optString("s", "생존영어") + " ▾";
     }
 
     /** 장면별 별 개수 (그 장면 항목 중 가장 큰 값). */
