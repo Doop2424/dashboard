@@ -1,0 +1,31 @@
+name: Check content and record new sentences
+on:
+  push:
+    branches: [survival-widget]
+    paths: ['content/*.json', 'tools/gen_clips.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: content
+  cancel-in-progress: false
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q kokoro-onnx soundfile
+      - name: Check content and record
+        run: python tools/gen_clips.py
+      - name: Save new recordings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/clips
+          git diff --cached --quiet || (git commit -m "새 문장 녹음 추가" && git pull --rebase && git push)

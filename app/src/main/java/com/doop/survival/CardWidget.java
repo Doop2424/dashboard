@@ -11,6 +11,8 @@ import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.ArrayMap;
 import android.util.SizeF;
 import android.view.View;
@@ -19,15 +21,11 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,6 +37,7 @@ import java.util.Random;
  * 카드: 상황 한 줄 → 표현 보기 → 다음
  * 듣기: 앱에 들어 있는 녹음을 재생. 고르기에서 "가리기"를 켜면 상대의 말을 글자 없이 소리로만 듣는다.
  * 크기: 2x1, 4x1, 2x2는 카드만, 4x2는 지금 방식, 4x3 이상은 큰 글씨와 아래 메뉴.
+ * 내용: 저장소 content 폴더의 문제·카드·녹음을 하루에 몇 번 받아와 쓴다 (Content, SyncJob).
  * 날짜가 바뀌면 두 방식 모두 다음 문제로 넘어간다.
  */
 public class CardWidget extends AppWidgetProvider {
@@ -54,10 +53,10 @@ public class CardWidget extends AppWidgetProvider {
     private static PendingResult playing;
     private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
     private static final int[] OPTS = {R.id.opt1, R.id.opt2, R.id.opt3};
-    private static final Map<String, JSONArray> cache = new HashMap<>();
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+        Content.schedule(ctx);
         mgr.updateAppWidget(ids, build(ctx));
     }
 
@@ -72,7 +71,7 @@ public class CardWidget extends AppWidgetProvider {
         boolean pick = isPick(p);
         if (SAY_CARD.equals(action) || SAY_PICK.equals(action)) {
             // 소리가 끝날 때까지 수신기를 살려 둔다. 화면은 바뀌지 않는다.
-            play(ctx, currentText(ctx, p, SAY_PICK.equals(action)), goAsync());
+            say(ctx, currentText(ctx, p, SAY_PICK.equals(action)), goAsync());
             return;
         }
         SharedPreferences.Editor e = p.edit();
@@ -109,20 +108,14 @@ public class CardWidget extends AppWidgetProvider {
     }
 
     private static JSONArray load(Context ctx, String name) {
-        JSONArray a = cache.get(name);
-        if (a == null) {
-            try (InputStream in = ctx.getAssets().open(name)) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                a = new JSONArray(out.toString("UTF-8"));
-            } catch (Exception ex) {
-                a = new JSONArray();
-            }
-            cache.put(name, a);
-        }
-        return a;
+        return Content.load(ctx, name);
+    }
+
+    /** 내용을 새로 받은 뒤 등, 밖에서 위젯을 다시 그리게 할 때 쓴다. */
+    static void refresh(Context ctx) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, CardWidget.class));
+        if (ids.length > 0) mgr.updateAppWidget(ids, build(ctx));
     }
 
     /** 지금 위젯에 떠 있는 문제에서 읽어 줄 영어 문장. */
@@ -153,22 +146,35 @@ public class CardWidget extends AppWidgetProvider {
         }
     }
 
-    /** 앱에 들어 있는 녹음 클립을 재생한다. 파일 이름은 문장의 MD5 앞 10자리. */
-    private static void play(Context ctx, String text, PendingResult result) {
+    /** 녹음이 폰에 없으면(새로 추가된 문장) 먼저 받아온 뒤 재생한다. */
+    private static void say(Context ctx, String text, final PendingResult result) {
+        final Context app = ctx.getApplicationContext();
+        final String hash = Content.hash(text);
+        new Thread(() -> {
+            if (!Content.hasClip(app, hash)) Content.fetchClip(app, hash);
+            new Handler(Looper.getMainLooper()).post(() -> play(app, hash, result));
+        }).start();
+    }
+
+    /** 설치 파일에 든 녹음, 없으면 내려받아 둔 녹음을 재생한다. */
+    private static void play(Context ctx, String hash, PendingResult result) {
         stopPlaying();
         playing = result;
         try {
-            byte[] d = MessageDigest.getInstance("MD5").digest(text.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : d) hex.append(String.format("%02x", b));
             MediaPlayer m = new MediaPlayer();
             player = m;
             m.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
-            try (AssetFileDescriptor fd = ctx.getAssets().openFd("clips/" + hex.substring(0, 10) + ".mp3")) {
-                m.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            if (Content.hasAsset(ctx, hash)) {
+                try (AssetFileDescriptor fd = ctx.getAssets().openFd("clips/" + hash + ".mp3")) {
+                    m.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                }
+            } else {
+                File f = Content.clipFile(ctx, hash);
+                if (!f.exists()) throw new java.io.IOException("no clip");
+                m.setDataSource(f.getAbsolutePath());
             }
             m.setOnCompletionListener(x -> {
                 if (player == x) stopPlaying();

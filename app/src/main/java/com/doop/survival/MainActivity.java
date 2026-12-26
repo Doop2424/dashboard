@@ -20,6 +20,16 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
         setContentView(web);
+        // 앱을 열면 저장소의 최신 문제·카드를 바로 받아와 위젯에 반영한다
+        final android.content.Context app = getApplicationContext();
+        Content.schedule(app);
+        new Thread(() -> {
+            try {
+                Content.sync(app);
+                CardWidget.refresh(app);
+            } catch (Exception ignored) {
+            }
+        }).start();
         if (saved == null) {
             web.loadUrl("file:///android_asset/index.html");
         } else {
