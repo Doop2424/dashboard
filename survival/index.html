@@ -348,11 +348,37 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const strs=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 
-// 이 휴대폰에만 저장하는 것: 내 표현, 막힌 카드, 틀린 문제, 맞힌 문제, 이름·직업, 듣기 설정
+// 이 휴대폰에만 저장하는 것: 내 표현, 진행 기록(통과·복습·세트 수), 이름·직업, 듣기 설정
 let MY=ls.get('sv-my',[]);MY=Array.isArray(MY)?MY.filter(m=>m&&typeof m.q==='string'&&typeof m.a==='string'):[];
 const cards=()=>C.concat(MY.map(m=>({s:'my',q:m.q,a:m.a,n:''})));
-let stuck=strs(ls.get('sv-stuck',[])).filter(k=>cards().some(c=>c.q===k));
-let miss=strs(ls.get('sv-miss',[])),ok=strs(ls.get('sv-ok',[]));
+// 진행 기록. pass = 통과한 문장, rev = 틀려서 복습 대기 중인 문장 {d: 다시 낼 날, s: 단계}
+// 틀리면 다음 날, 맞히면 3일 뒤, 또 맞히면 7일 뒤, 또 맞히면 통과.
+const STEPS=[1,3,7],REVIEWS_FIRST=2;
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)};
+function loadProg(){
+  let p=ls.get('sv-prog',null);
+  if(!p||typeof p!=='object'){
+    // 예전 기록(맞힌 문제, 틀린 문제, 막힌 카드)을 새 방식으로 옮긴다
+    p={seed:Math.floor(Math.random()*1e9),pick:{pass:strs(ls.get('sv-ok',[])),rev:{}},card:{pass:[],rev:{}}};
+    strs(ls.get('sv-miss',[])).forEach(k=>{p.pick.rev[k]={d:today(),s:0};p.pick.pass=p.pick.pass.filter(x=>x!==k)});
+    strs(ls.get('sv-stuck',[])).forEach(k=>{p.card.rev[k]={d:today(),s:0}});
+  }
+  ['pick','card'].forEach(m=>{p[m]=obj(p[m]);p[m].pass=strs(p[m].pass);p[m].rev=obj(p[m].rev)});
+  p.seed=p.seed||Math.floor(Math.random()*1e9);
+  p.sets=Object.assign({d:0,n:0},obj(p.sets));p.streak=Object.assign({d:0,n:0},obj(p.streak));
+  return p;
+}
+let prog=loadProg();
+const saveProg=()=>ls.set('sv-prog',prog);
+const hash32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+function grade(mode,k,right){
+  const B=prog[mode],r=B.rev[k];
+  if(right){
+    if(r){const n=r.s+1;if(n>=STEPS.length){delete B.rev[k];if(!B.pass.includes(k))B.pass.push(k)}else B.rev[k]={d:today()+STEPS[n],s:n}}
+    else if(!B.pass.includes(k))B.pass.push(k);
+  }else{B.pass=B.pass.filter(x=>x!==k);B.rev[k]={d:today()+STEPS[0],s:0}}
+  saveProg();
+}
 let me=Object.assign({name:'',job:''},obj(ls.get('sv-me',{})));
 let opt=Object.assign({blind:false},obj(ls.get('sv-opt',{})));
 const fill=t=>{
@@ -362,7 +388,7 @@ const fill=t=>{
   return t.replace('{name}',n||'Kim').replace('{job}',j||'an office worker');
 };
 const pk=p=>p.q+'|'+p.said;
-const unlocked=s=>P.filter(p=>p.s===s&&!p.t).every(p=>ok.includes(pk(p)));
+const unlocked=s=>P.filter(p=>p.s===s&&!p.t).every(p=>prog.pick.pass.includes(pk(p)));
 
 // 소리: Claude 음성이 있으면 그것으로, 없으면 브라우저 음성으로
 let T=null,booted=false;
@@ -424,24 +450,51 @@ const ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10
 const sayBtn=(t,label)=>canSay(t)?'<button class="say" data-act="say" data-t="'+esc(t)+'">'+ICON+(label||'듣기')+'</button>':'';
 
 // phase: ask → done(고르기 답함) / shown(카드 표현 봄) → end, empty(낼 것이 없음)
-let st={mode:'pick',scene:'all',round:[],i:0,phase:'ask',pick:-1,order:[0,1,2],score:0,peek:false,unl:false};
+let st={mode:'pick',scene:'all',round:[],i:0,phase:'ask',pick:-1,order:[0,1,2],score:0,peek:false,unl:false,lap:false,was:''};
 const src=()=>st.mode==='pick'?P:cards();
+const keyAt=i=>st.mode==='pick'?pk(P[i]):cards()[i].q;
+// 지금 고른 방식과 상황에서 나올 수 있는 항목들
+const poolIds=()=>{const S=src();return S.map((_,i)=>i).filter(i=>(st.scene==='all'||S[i].s===st.scene)&&(st.mode!=='pick'||!S[i].t||unlocked(S[i].s)))};
 
+// 새 세트(5개)를 짠다: 복습할 것 2개까지 먼저, 나머지는 아직 통과하지 않은 새 문제를 별 많은 순으로.
+// 맞힌 문제는 한 바퀴가 끝날 때까지 다시 나오지 않는다.
 function newRound(){
-  const S=src();
-  let ids=S.map((_,i)=>i).filter(i=>(st.scene==='all'||S[i].s===st.scene)&&(st.mode!=='pick'||!S[i].t||unlocked(S[i].s)));
-  ids=shuffle(ids);
-  // 다시 낼 것(막힌 카드·틀린 문제)은 한 판에 3개까지 먼저, 나머지는 새 것으로 채움
-  const pri=i=>st.mode==='card'?stuck.includes(S[i].q):miss.includes(pk(S[i]));
-  const again=ids.filter(pri),fresh=ids.filter(i=>!pri(i));
-  st.round=again.slice(0,3).concat(fresh,again.slice(3)).slice(0,ROUND);st.i=0;st.score=0;st.pick=-1;st.peek=false;st.unl=false;st.order=shuffle([0,1,2]);
+  const S=src(),B=prog[st.mode],t=today(),ids=poolIds();
+  let due=ids.filter(i=>B.rev[keyAt(i)]&&B.rev[keyAt(i)].d<=t);
+  const waiting=ids.filter(i=>B.rev[keyAt(i)]&&B.rev[keyAt(i)].d>t);
+  let fresh=ids.filter(i=>!B.rev[keyAt(i)]&&!B.pass.includes(keyAt(i)));
+  st.lap=false;
+  if(!fresh.length&&!due.length&&ids.length){
+    if(waiting.length<ids.length){
+      // 한 바퀴를 다 돌았다: 이 범위의 통과 기록을 지우고 처음부터 다시 낸다
+      const keys=ids.map(keyAt);B.pass=B.pass.filter(k=>!keys.includes(k));saveProg();
+      fresh=ids.filter(i=>!B.rev[keyAt(i)]);st.lap=true;
+    }else due=waiting; // 전부 복습 날짜를 기다리는 중이면 가까운 것부터 미리 낸다
+  }
+  due.sort((x,y)=>B.rev[keyAt(x)].d-B.rev[keyAt(y)].d);
+  fresh.sort((x,y)=>((S[y].f||0)-(S[x].f||0))||(hash32(prog.seed+keyAt(x))-hash32(prog.seed+keyAt(y))));
+  st.round=due.slice(0,REVIEWS_FIRST).concat(fresh,due.slice(REVIEWS_FIRST)).slice(0,ROUND);
+  st.i=0;st.score=0;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
   st.phase=st.round.length?'ask':'empty';
 }
 
+// "통과 32/86 · 복습 대기 3 · 오늘 2세트 · 연속 4일"
+function progText(){
+  const B=prog[st.mode],ids=poolIds(),t=today();
+  const done=ids.filter(i=>B.pass.includes(keyAt(i))).length,wait=ids.filter(i=>B.rev[keyAt(i)]).length;
+  const sets=prog.sets.d===t?prog.sets.n:0,streak=prog.streak.d===t||prog.streak.d===t-1?prog.streak.n:0;
+  return '통과 '+done+'/'+ids.length+(wait?' · 복습 대기 '+wait:'')+' · 오늘 '+sets+'세트 · 연속 '+streak+'일';
+}
+function starText(){
+  const S=src(),B=prog[st.mode],ids=poolIds().filter(i=>S[i].f===3);
+  return ids.length?'★★★ 문장 '+ids.filter(i=>B.pass.includes(keyAt(i))).length+'/'+ids.length+' 통과':'';
+}
+
 function footText(){
-  if(st.mode==='card')return stuck.length?'막힌 표현 '+stuck.length+'개를 이 휴대폰에 기억해 두었습니다. 다음 판에 먼저 나옵니다.':"'막혔다'로 표시한 표현은 이 휴대폰에 기억해 두었다가 다음에 먼저 나옵니다.";
+  const base=(st.lap?'한 바퀴를 다 돌아 처음부터 다시 냅니다. ':'')+progText()+'.';
+  if(st.mode==='card')return base+' 막힌 표현만 다음 날 다시 나옵니다.';
   const tw=P.filter(p=>p.t),open=tw.filter(p=>unlocked(p.s)).length;
-  return (miss.length?'틀린 문제 '+miss.length+'개가 다음 판에 먼저 나옵니다. ':'틀린 문제는 다음 판에 먼저 나옵니다. ')+'돌발 상황 '+open+'/'+tw.length+'개 열림. 한 장면의 문제를 다 맞히면 그 장면의 돌발 상황이 열립니다.';
+  return base+' 틀린 문제만 다음 날 다시 나옵니다. 돌발 상황 '+open+'/'+tw.length+'개 열림.';
 }
 
 function render(){
@@ -462,7 +515,11 @@ function render(){
   }
   if(st.phase==='end'){
     $('gate').textContent='ARRIVED';$('count').textContent=n+' / '+n;
-    stage.innerHTML='<div class="end"><div class="big">'+st.score+' / '+n+'</div><p>'+(st.mode==='pick'?'통한 대답':'바로 떠오른 표현')+'</p></div><button class="go" data-act="again">한 판 더</button>';
+    const miss=n-st.score,st3=starText();
+    stage.innerHTML='<div class="end"><div class="big">'+st.score+' / '+n+'</div><p>세트 완료 · '+(st.mode==='pick'?'통한 대답':'바로 떠오른 표현')+'</p>'
+      +'<p><b>'+esc(progText())+'</b></p>'+(st3?'<p>'+esc(st3)+'</p>':'')
+      +'<p>'+(miss?(st.mode==='pick'?'틀린 ':'막힌 ')+miss+'개는 내일 다시 나옵니다.':'모두 통했습니다.')+'</p></div>'
+      +'<button class="go" data-act="again">한 세트 더</button>';
     return;
   }
   const it=S[st.round[st.i]],sc=SC.findIndex(s=>s[0]===it.s);
@@ -480,10 +537,10 @@ function render(){
       h+='<button class="'+cls+'" data-act="pick" data-v="'+k+'"'+(done?' disabled':'')+'>'+esc(fill(o[0]))+'</button>'});
     h+='</div>';
     if(done){const o=it.o[st.pick];
-      h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+'</p>'
+      h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+(st.was?' '+esc(st.was):'')+'</p>'
         +'<div>'+sayBtn((it.o.find(x=>x[1])||[''])[0],'대답 듣기')+'</div>'
         +(st.unl?'<p class="note">이 장면의 돌발 상황이 열렸습니다.</p>':'')
-        +'<button class="go" data-act="next">'+(st.i+1<n?'다음 장면':'결과 보기')+'</button>'}
+        +'<button class="go" data-act="next">'+(st.i+1<n?'다음 문제':'세트 결과 보기')+'</button>'}
   }else{
     h='<p class="hint">머릿속으로 영어로 말해 보세요.</p><p class="situ">'+esc(it.q)+'</p>';
     if(st.phase==='ask')h+='<button class="go" data-act="show">표현 보기</button>';
@@ -498,7 +555,17 @@ function render(){
   }
 }
 
-function advance(){st.i++;st.pick=-1;st.peek=false;st.unl=false;st.order=shuffle([0,1,2]);st.phase=st.i>=st.round.length?'end':'ask'}
+function advance(){
+  st.i++;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
+  st.phase=st.i>=st.round.length?'end':'ask';
+  if(st.phase==='end'){
+    // 세트 하나를 마쳤다: 오늘 세트 수와 연속 일수를 올린다
+    const t=today();
+    prog.sets=prog.sets.d===t?{d:t,n:prog.sets.n+1}:{d:t,n:1};
+    if(prog.streak.d!==t)prog.streak={d:t,n:prog.streak.d===t-1?prog.streak.n+1:1};
+    saveProg();
+  }
+}
 
 function renderMy(){
   $('my-count').textContent=MY.length?'('+MY.length+'개)':'';
@@ -519,17 +586,16 @@ function addMine(){
     const q=m[1].trim().slice(0,120),a=m[2].trim().slice(0,160);
     if(cards().some(c=>c.q===q)){dup++;return}
     if(MY.length>=200){bad.push(l);return}
-    MY.push({q:q,a:a});if(!stuck.includes(q))stuck.push(q);added++;
+    MY.push({q:q,a:a});prog.card.rev[q]={d:today(),s:0};added++;
   });
-  ls.set('sv-my',MY);saveStuck();box.value=bad.join('\n');
-  $('my-msg').textContent=(added?added+'개를 카드에 넣었습니다. 다음 카드 판에 먼저 나옵니다. ':'')
+  ls.set('sv-my',MY);saveProg();box.value=bad.join('\n');
+  $('my-msg').textContent=(added?added+'개를 카드에 넣었습니다. 다음 카드 세트에 먼저 나옵니다. ':'')
     +(dup?'이미 있는 상황 '+dup+'개는 건너뛰었습니다. ':'')
     +(bad.length?bad.length+'줄은 넣지 못했습니다. "상황 / 영어 표현" 형식으로 고쳐 주세요.':'')
     ||'넣을 내용을 적어 주세요.';
   renderMy();
   if(added&&st.mode==='card'&&(st.phase==='empty'||st.phase==='end'))newRound();
 }
-const saveStuck=()=>ls.set('sv-stuck',stuck);
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
@@ -541,24 +607,24 @@ document.addEventListener('click',e=>{
   else if(a==='blind'){opt.blind=!opt.blind;ls.set('sv-opt',opt);st.peek=false}
   else if(a==='peek')st.peek=true;
   else if(a==='pick'&&st.phase==='ask'){
-    const p=P[st.round[st.i]],k=pk(p),was=unlocked(p.s);
+    const p=P[st.round[st.i]],k=pk(p),was=unlocked(p.s),right=!!p.o[+v][1],rv=prog.pick.rev[k];
     st.pick=+v;st.phase='done';
-    miss=miss.filter(x=>x!==k);
-    if(p.o[st.pick][1]){st.score++;if(!ok.includes(k))ok.push(k)}else miss.push(k);
-    ls.set('sv-miss',miss);ls.set('sv-ok',ok);
+    if(right)st.score++;
+    grade('pick',k,right);
+    st.was=right?(rv?(prog.pick.rev[k]?'복습 통과. '+STEPS[prog.pick.rev[k].s]+'일 뒤 한 번 더 나옵니다.':'복습을 모두 마쳤습니다.'):''):'내일 다시 나옵니다.';
     st.unl=!p.t&&!was&&unlocked(p.s)&&P.some(x=>x.t&&x.s===p.s);
   }
   else if(a==='next')advance();
   else if(a==='show')st.phase='shown';
   else if(a==='knew'||a==='stuck'){
-    const q=cards()[st.round[st.i]].q;stuck=stuck.filter(k=>k!==q);
-    if(a==='stuck')stuck.push(q);else st.score++;
-    saveStuck();advance();
+    const q=cards()[st.round[st.i]].q;
+    if(a==='knew')st.score++;
+    grade('card',q,a==='knew');advance();
   }
   else if(a==='myadd')addMine();
   else if(a==='mydel'){
     const m=MY[+v];if(!m)return;
-    MY.splice(+v,1);stuck=stuck.filter(k=>k!==m.q);ls.set('sv-my',MY);saveStuck();
+    MY.splice(+v,1);delete prog.card.rev[m.q];prog.card.pass=prog.card.pass.filter(k=>k!==m.q);ls.set('sv-my',MY);saveProg();
     $('my-msg').textContent='삭제했습니다.';renderMy();
     if(st.mode==='card')newRound();
   }else return;
