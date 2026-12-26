@@ -95,9 +95,11 @@ public class SceneActivity extends Activity {
                 if (on.get(i)) chosen.add(names.get(i));
             }
         }
-        // 상황을 바꾸면 보던 문제의 답 표시를 지우고 그 상황의 첫 문제부터 보여 준다
+        // 상황을 바꾸면 하던 세트를 버리고 그 상황으로 새 세트를 짠다
         getSharedPreferences("widget", Context.MODE_PRIVATE).edit()
                 .putStringSet("scenes", chosen)
+                .remove("set_p")
+                .remove("set_c")
                 .putInt("chosen", -1)
                 .putBoolean("shown", false)
                 .apply();
