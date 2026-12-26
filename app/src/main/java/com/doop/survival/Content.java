@@ -159,7 +159,11 @@ final class Content {
         }
         Set<String> texts = new LinkedHashSet<>();
         JSONArray picks = load(ctx, "picks.json");
-        for (int i = 0; i < picks.length(); i++) texts.add(picks.optJSONObject(i).optString("said"));
+        for (int i = 0; i < picks.length(); i++) {
+            texts.add(picks.optJSONObject(i).optString("said"));
+            String right = rightAnswer(picks.optJSONObject(i));
+            if (!right.isEmpty()) texts.add(right);
+        }
         JSONArray cards = load(ctx, "cards.json");
         for (int i = 0; i < cards.length(); i++) {
             texts.add(cards.optJSONObject(i).optString("a"));
@@ -191,11 +195,23 @@ final class Content {
         return changed;
     }
 
+    /** 고르기 문제의 통하는 대답(정답). 없으면 빈칸. */
+    static String rightAnswer(JSONObject pick) {
+        JSONArray o = pick == null ? null : pick.optJSONArray("o");
+        if (o == null) return "";
+        for (int k = 0; k < o.length(); k++) {
+            JSONArray one = o.optJSONArray(k);
+            if (one != null && one.optInt(1) == 1) return one.optString(0);
+        }
+        return "";
+    }
+
     /** 내용에 들어 있는 영어 문장이면 true (녹음이 있거나 받아올 수 있는 문장). */
     static boolean known(Context ctx, String text) {
         JSONArray picks = load(ctx, "picks.json");
         for (int i = 0; i < picks.length(); i++) {
             if (text.equals(picks.optJSONObject(i).optString("said"))) return true;
+            if (text.equals(rightAnswer(picks.optJSONObject(i)))) return true;
         }
         JSONArray cards = load(ctx, "cards.json");
         for (int i = 0; i < cards.length(); i++) {

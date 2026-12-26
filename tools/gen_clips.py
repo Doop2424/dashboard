@@ -1,7 +1,7 @@
 """content/*.json 을 검사하고, 녹음이 없는 영어 문장의 음성 파일을 만든다.
 
 - 녹음 파일 이름: 문장의 MD5 앞 10자리 + .mp3 (앱이 같은 규칙으로 찾는다)
-- 상대의 말(picks.json 의 said)은 여러 목소리를 돌려 쓰고, 카드 표현(cards.json 의 a, n)은 한 목소리
+- 상대의 말(picks.json 의 said)은 여러 목소리를 돌려 쓰고, 내가 하는 말(고르기의 정답, 카드 표현 a·n)은 한 목소리
 """
 import hashlib, json, os, subprocess, sys, urllib.request
 
@@ -41,6 +41,8 @@ for i, p in enumerate(picks, 1):
 todo, seen = [], set()
 for i, p in enumerate(picks):
     todo.append((p["said"], VOICES[i % len(VOICES)]))
+    # 통하는 대답(정답)도 내 목소리 역할의 음성으로 녹음한다
+    todo.append((next(x[0] for x in p["o"] if x[1] == 1), "af_heart"))
 for c in cards:
     todo.append((c["a"], "af_heart"))
     if c.get("n"):

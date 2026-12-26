@@ -419,6 +419,7 @@ function render(){
     h+='</div>';
     if(done){const o=it.o[st.pick];
       h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+'</p>'
+        +'<div>'+sayBtn((it.o.find(x=>x[1])||[''])[0],'대답 듣기')+'</div>'
         +(st.unl?'<p class="note">이 장면의 돌발 상황이 열렸습니다.</p>':'')
         +'<button class="go" data-act="next">'+(st.i+1<n?'다음 장면':'결과 보기')+'</button>'}
   }else{

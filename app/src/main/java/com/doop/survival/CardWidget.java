@@ -131,7 +131,10 @@ public class CardWidget extends AppWidgetProvider {
         if (n == 0) return "";
         int at = ((p.getInt(pick ? "ppos" : "pos", 0) % n) + n) % n;
         JSONObject o = a.optJSONObject(ordered(a, pool, pick ? seed + 1 : seed).get(at));
-        return o == null ? "" : o.optString(pick ? "said" : "a");
+        if (o == null) return "";
+        // 고르기에서 답을 고른 뒤에는 상대의 말 대신 통하는 대답을 읽어 준다
+        if (pick && p.getInt("chosen", -1) >= 0) return Content.rightAnswer(o);
+        return o.optString(pick ? "said" : "a");
     }
 
     private static void stopPlaying() {
@@ -413,6 +416,7 @@ public class CardWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.said, hide ? "듣기를 눌러 소리로만 들어 보세요." : "“" + q.optString("said") + "”");
         v.setTextColor(R.id.said, ctx.getColor(hide ? R.color.muted : R.color.sign));
         v.setTextViewText(R.id.btn_blind, blind ? "글자 보기" : "가리기");
+        v.setTextViewText(R.id.btn_say, answered < 0 ? "듣기" : "대답 듣기");
         v.setOnClickPendingIntent(R.id.btn_blind, broadcast(ctx, BLIND, 6));
 
         // 보기 순서는 문제마다 고정된 무작위 (다시 그려도 순서가 바뀌지 않게)
