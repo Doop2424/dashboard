@@ -287,8 +287,8 @@ if(window.Android){try{
   cs.concat(ps).forEach(x=>{const k=key(x);if(!names.includes(k))names.push(k);F[k]=Math.max(F[k]||0,x.f||0)});
   names.sort((a,b)=>F[b]-F[a]);
   SC=names.map(n=>{const p=n.split(' · ');return [n,p[0],p[1]||p[0],F[n]]});
-  P=ps.map(p=>({s:key(p),q:p.q,said:p.said,o:p.o,t:String(p.s).includes('돌발')?1:0}));
-  C=cs.map(c=>({s:key(c),q:c.q,a:c.a,n:c.n||''}));
+  P=ps.map(p=>({s:key(p),q:p.q,said:p.said,o:p.o,f:p.f||0,t:String(p.s).includes('돌발')?1:0}));
+  C=cs.map(c=>({s:key(c),q:c.q,a:c.a,n:c.n||'',f:c.f||0}));
 }catch(e){}}
 const star=f=>f?' '+'★'.repeat(Math.min(f,3)):'';
 const ROUND=5,$=id=>document.getElementById(id);
@@ -404,7 +404,7 @@ function render(){
     return;
   }
   const it=S[st.round[st.i]],sc=SC.findIndex(s=>s[0]===it.s);
-  $('gate').textContent=sc<0?'MY LIST':'GATE '+String(sc+1).padStart(2,'0')+' · '+SC[sc][2]+star(SC[sc][3]);
+  $('gate').textContent=sc<0?'MY LIST':'GATE '+String(sc+1).padStart(2,'0')+' · '+SC[sc][2]+star(it.f);
   $('count').textContent=(st.i+1)+' / '+n;
   let h='';
   if(st.mode==='pick'){

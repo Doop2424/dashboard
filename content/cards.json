@@ -32,7 +32,7 @@
   "q": "얼마나 걸리는지 묻는다",
   "a": "How long?",
   "n": "How long does it take?",
-  "f": 2
+  "f": 3
  },
  {
   "s": "택시 · TAXI",
@@ -53,7 +53,7 @@
   "q": "와이파이 비밀번호를 묻는다",
   "a": "Wi-Fi password?",
   "n": "What's the Wi-Fi password?",
-  "f": 2
+  "f": 3
  },
  {
   "s": "숙소 · HOTEL",
@@ -74,7 +74,7 @@
   "q": "우유를 두유로 바꿔 달라고 한다",
   "a": "Soy milk, please.",
   "n": "Can I get that with soy milk?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "카페 · CAFE",
@@ -88,7 +88,7 @@
   "q": "뭐가 맛있는지 추천을 부탁한다",
   "a": "What's good here?",
   "n": "What do you recommend?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "식당 · RESTAURANT",
@@ -102,7 +102,7 @@
   "q": "따로 계산하겠다고 한다",
   "a": "Separate checks, please.",
   "n": "Can we get separate checks?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "마트 · STORE",
@@ -116,28 +116,28 @@
   "q": "산 물건을 환불하고 싶다고 한다",
   "a": "Refund, please.",
   "n": "I'd like to return this.",
-  "f": 3
+  "f": 1
  },
  {
   "s": "마트 · STORE",
   "q": "더 큰 사이즈가 있는지 묻는다",
   "a": "Bigger size?",
   "n": "Do you have this in a bigger size?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "길 찾기 · STREET",
   "q": "걸어서 갈 수 있는지 묻는다",
   "a": "Can I walk?",
   "n": "Can I walk there?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "길 찾기 · STREET",
   "q": "지도에서 짚어 달라고 한다",
   "a": "Show me on the map, please.",
   "n": "Could you show me on the map?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "길 찾기 · STREET",
@@ -151,28 +151,28 @@
   "q": "기침약을 달라고 한다",
   "a": "Cough medicine, please.",
   "n": "Do you have anything for a cough?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "약국 · PHARMACY",
   "q": "하루에 몇 번 먹는지 묻는다",
   "a": "How many times a day?",
   "n": "How often should I take it?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "약국 · PHARMACY",
   "q": "배가 아프다고 말한다",
   "a": "My stomach hurts.",
   "n": "I have a stomachache.",
-  "f": 2
+  "f": 1
  },
  {
   "s": "문제 상황 · TROUBLE",
   "q": "지갑을 잃어버렸다고 말한다",
   "a": "I lost my wallet.",
   "n": "",
-  "f": 2
+  "f": 1
  },
  {
   "s": "문제 상황 · TROUBLE",
@@ -186,7 +186,7 @@
   "q": "도와 달라고 한다",
   "a": "Can you help me?",
   "n": "Excuse me, could you help me?",
-  "f": 2
+  "f": 3
  },
  {
   "s": "잡담 · SMALL TALK",
@@ -200,14 +200,14 @@
   "q": "여기는 처음이라고 말한다",
   "a": "First time here.",
   "n": "It's my first time here.",
-  "f": 3
+  "f": 2
  },
  {
   "s": "잡담 · SMALL TALK",
   "q": "헤어지며 이야기 즐거웠다고 한다",
   "a": "Nice talking to you.",
   "n": "It was nice talking to you.",
-  "f": 3
+  "f": 2
  },
  {
   "s": "공항·환승 · AIRPORT",
@@ -235,21 +235,21 @@
   "q": "표를 어디서 사는지 묻는다",
   "a": "Ticket? Where?",
   "n": "Where can I buy a ticket?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "버스·지하철 · TRANSIT",
   "q": "어디서 내려야 하는지 묻는다",
   "a": "Where do I get off?",
   "n": "",
-  "f": 3
+  "f": 2
  },
  {
   "s": "버스·지하철 · TRANSIT",
   "q": "이 열차가 공항으로 가는지 확인한다",
   "a": "To the airport?",
   "n": "Does this train go to the airport?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "옷가게 · SHOPPING",
@@ -298,7 +298,7 @@
   "q": "예약을 바꾸고 싶다고 말한다",
   "a": "Change my reservation, please.",
   "n": "I'd like to change my reservation.",
-  "f": 2
+  "f": 1
  },
  {
   "s": "전화 예약 · PHONE",
@@ -319,7 +319,7 @@
   "q": "돈을 환전하고 싶다고 말한다",
   "a": "Exchange, please.",
   "n": "I'd like to exchange some money.",
-  "f": 2
+  "f": 1
  },
  {
   "s": "환전·ATM · MONEY",
@@ -354,28 +354,28 @@
   "q": "얼마나 기다려야 하는지 묻는다",
   "a": "How long?",
   "n": "How long is the wait?",
-  "f": 1
+  "f": 2
  },
  {
   "s": "집·이웃 · HOME",
   "q": "열쇠를 안에 두고 나와 못 들어간다고 말한다",
   "a": "I'm locked out.",
   "n": "I locked myself out.",
-  "f": 3
+  "f": 1
  },
  {
   "s": "집·이웃 · HOME",
   "q": "택배를 문 앞에 두고 가 달라고 한다",
   "a": "Leave it at the door, please.",
   "n": "You can leave it at the door.",
-  "f": 3
+  "f": 2
  },
  {
   "s": "집·이웃 · HOME",
   "q": "윗집에 조금만 조용히 해 달라고 부탁한다",
   "a": "Too loud. Please.",
   "n": "Could you keep it down a little?",
-  "f": 3
+  "f": 1
  },
  {
   "s": "직장 · WORK",
@@ -438,7 +438,7 @@
   "q": "안쪽 자리에서 나가려고 잠깐 비켜 달라고 한다",
   "a": "Excuse me. Can I get by?",
   "n": "Sorry, could I get past you?",
-  "f": 1
+  "f": 2
  },
  {
   "s": "비행기 안 · ON BOARD",
@@ -466,14 +466,14 @@
   "q": "양파를 빼 달라고 한다",
   "a": "No onions, please.",
   "n": "Can I get that without onions?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "패스트푸드 · FAST FOOD",
   "q": "케첩을 더 달라고 한다",
   "a": "More ketchup, please.",
   "n": "Could I get some extra ketchup?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "패스트푸드 · FAST FOOD",
@@ -487,21 +487,21 @@
   "q": "배달이 몇 분쯤 걸리는지 묻는다",
   "a": "How many minutes?",
   "n": "How long will the delivery take?",
-  "f": 3
+  "f": 2
  },
  {
   "s": "배달 주문 · DELIVERY",
   "q": "주문한 음식이 하나 빠졌다고 말한다",
   "a": "One item is missing.",
   "n": "My order is missing an item.",
-  "f": 3
+  "f": 1
  },
  {
   "s": "배달 주문 · DELIVERY",
   "q": "주문을 취소하고 싶다고 말한다",
   "a": "Cancel my order, please.",
   "n": "I'd like to cancel my order.",
-  "f": 3
+  "f": 1
  },
  {
   "s": "배달 주문 · DELIVERY",
@@ -522,7 +522,7 @@
   "q": "맥주를 추천해 달라고 한다",
   "a": "Any good beer?",
   "n": "What beer do you recommend?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "술집·바 · BAR",
@@ -536,21 +536,21 @@
   "q": "물 한 잔을 달라고 한다",
   "a": "Water, please.",
   "n": "Could I get a glass of water?",
-  "f": 2
+  "f": 3
  },
  {
   "s": "유심·통신 · SIM CARD",
   "q": "유심 카드를 사고 싶다고 말한다",
   "a": "SIM card, please.",
   "n": "I'd like to buy a SIM card.",
-  "f": 2
+  "f": 1
  },
  {
   "s": "유심·통신 · SIM CARD",
   "q": "유심을 끼워서 설정해 달라고 부탁한다",
   "a": "Can you set it up?",
   "n": "Could you put it in for me?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "유심·통신 · SIM CARD",
@@ -564,21 +564,21 @@
   "q": "데이터를 충전하는 방법을 묻는다",
   "a": "How do I top up?",
   "n": "How can I add more data?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "렌터카·주유 · CAR",
   "q": "차를 예약했다고 말한다",
   "a": "I booked a car.",
   "n": "I have a car reservation.",
-  "f": 2
+  "f": 1
  },
  {
   "s": "렌터카·주유 · CAR",
   "q": "주유소에서 기름을 가득 넣어 달라고 한다",
   "a": "Fill it up, please.",
   "n": "",
-  "f": 2
+  "f": 1
  },
  {
   "s": "렌터카·주유 · CAR",
@@ -592,7 +592,7 @@
   "q": "차에 있는 흠집이 원래 있던 것이라고 말한다",
   "a": "This scratch was already here.",
   "n": "",
-  "f": 2
+  "f": 1
  },
  {
   "s": "미팅·접수 · RECEPTION",
@@ -606,7 +606,7 @@
   "q": "조금 늦을 것 같다고 전화로 알린다",
   "a": "Sorry, I'll be late.",
   "n": "I'm running a little late.",
-  "f": 2
+  "f": 3
  },
  {
   "s": "미팅·접수 · RECEPTION",
@@ -627,42 +627,42 @@
   "q": "이 소포를 한국으로 보내고 싶다고 한다",
   "a": "This to Korea, please.",
   "n": "I'd like to send this to Korea.",
-  "f": 2
+  "f": 1
  },
  {
   "s": "우체국·택배 · POST",
   "q": "도착까지 며칠 걸리는지 묻는다",
   "a": "How many days?",
   "n": "How long will it take?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "우체국·택배 · POST",
   "q": "상자를 살 수 있는지 묻는다",
   "a": "Can I buy a box?",
   "n": "Do you sell boxes here?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "우체국·택배 · POST",
   "q": "배송 조회 번호를 달라고 한다",
   "a": "Tracking number, please.",
   "n": "Can I get a tracking number?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "세탁소 · LAUNDRY",
   "q": "이 셔츠를 드라이클리닝 맡기고 싶다고 한다",
   "a": "Dry cleaning, please.",
   "n": "I'd like this dry-cleaned.",
-  "f": 2
+  "f": 1
  },
  {
   "s": "세탁소 · LAUNDRY",
   "q": "이 얼룩을 지울 수 있는지 묻는다",
   "a": "Can you remove this stain?",
   "n": "",
-  "f": 2
+  "f": 1
  },
  {
   "s": "세탁소 · LAUNDRY",
@@ -676,21 +676,21 @@
   "q": "동전 교환기가 어디 있는지 묻는다",
   "a": "Change machine?",
   "n": "Where's the change machine?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "영화관·공연 · SHOW",
   "q": "오늘 밤 표가 남았는지 묻는다",
   "a": "Tickets for tonight?",
   "n": "Do you have any tickets for tonight?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "영화관·공연 · SHOW",
   "q": "자막이 있는지 묻는다",
   "a": "Subtitles?",
   "n": "Does it have subtitles?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "영화관·공연 · SHOW",
@@ -704,14 +704,14 @@
   "q": "팝콘 작은 것 하나를 주문한다",
   "a": "One small popcorn, please.",
   "n": "",
-  "f": 2
+  "f": 1
  },
  {
   "s": "헬스장 · GYM",
   "q": "하루 이용권이 얼마인지 묻는다",
   "a": "Day pass, how much?",
   "n": "How much is a day pass?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "헬스장 · GYM",
@@ -732,7 +732,7 @@
   "q": "샤워실이 어디인지 묻는다",
   "a": "Showers?",
   "n": "Where are the showers?",
-  "f": 2
+  "f": 1
  },
  {
   "s": "미용실 · HAIR SALON",
