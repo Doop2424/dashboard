@@ -5,4 +5,8 @@
     <color name="ink">#F4F4F1</color>
     <color name="muted">#A0A5AE</color>
     <color name="btn">#2B2F38</color>
+    <color name="ok">#1F5C3F</color>
+    <color name="no">#6B2A1E</color>
+    <color name="ok_text">#7FE0AC</color>
+    <color name="no_text">#F5A08C</color>
 </resources>

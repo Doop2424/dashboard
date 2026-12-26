@@ -1,0 +1,1102 @@
+[
+ {
+  "s": "입국심사 · IMMIGRATION",
+  "q": "입국심사관이 묻습니다.",
+  "said": "What's the purpose of your visit?",
+  "o": [
+   [
+    "Sightseeing. Five days.",
+    1,
+    "짧아도 목적과 기간이 다 전달됩니다."
+   ],
+   [
+    "I'm fine, thank you.",
+    0,
+    "안부 인사에 하는 대답입니다. 방문 목적을 물었습니다."
+   ],
+   [
+    "My visit is Seoul.",
+    0,
+    "어디서 왔는지처럼 들립니다. 왜 왔는지를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "입국심사 · IMMIGRATION",
+  "q": "입국심사관이 이어서 묻습니다.",
+  "said": "Where are you staying?",
+  "o": [
+   [
+    "At a hotel. Here is the address.",
+    1,
+    "장소를 말하고 주소를 보여주면 끝납니다."
+   ],
+   [
+    "Five days.",
+    0,
+    "기간이 아니라 머무는 곳을 물었습니다."
+   ],
+   [
+    "I stay with pleasure.",
+    0,
+    "뜻이 전달되지 않습니다. 장소를 말해야 합니다."
+   ]
+  ]
+ },
+ {
+  "s": "택시 · TAXI",
+  "q": "택시에 탔습니다. 기사가 묻습니다.",
+  "said": "Where to?",
+  "o": [
+   [
+    "This address, please.",
+    1,
+    "휴대폰 주소를 보여주며 이 말이면 충분합니다."
+   ],
+   [
+    "From Korea.",
+    0,
+    "출신을 답했습니다. 어디로 가는지를 물었습니다."
+   ],
+   [
+    "Two people.",
+    0,
+    "인원을 답했습니다. 목적지를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "택시 · TAXI",
+  "q": "도착했습니다. 기사가 말합니다.",
+  "said": "That's twenty-eight fifty.",
+  "o": [
+   [
+    "Can I pay by card?",
+    1,
+    "요금 28.50을 듣고 결제 방법을 물었습니다."
+   ],
+   [
+    "No, I'm thirty-nine.",
+    0,
+    "나이를 물은 게 아닙니다. 요금이 28.50이라는 말입니다."
+   ],
+   [
+    "Yes, twenty minutes.",
+    0,
+    "시간이 아니라 요금을 말한 것입니다."
+   ]
+  ]
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "호텔 프런트 직원이 묻습니다.",
+  "said": "Do you have a reservation?",
+  "o": [
+   [
+    "Yes. The name is Kim.",
+    1,
+    "예약 여부와 이름만 말하면 찾아줍니다."
+   ],
+   [
+    "Yes, a table for two, please.",
+    0,
+    "식당에서 자리를 달라는 말입니다."
+   ],
+   [
+    "No, thank you. Just looking.",
+    0,
+    "가게에서 구경만 한다는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "방 와이파이가 안 됩니다. 프런트에 말합니다.",
+  "said": "Hi, how can I help you?",
+  "o": [
+   [
+    "The Wi-Fi in my room is not working.",
+    1,
+    "무엇이 어디서 안 되는지 전달됩니다."
+   ],
+   [
+    "Do you have Wi-Fi?",
+    0,
+    "있는지 묻는 말이라 '네, 있어요'로 끝납니다."
+   ],
+   [
+    "I want to work Wi-Fi.",
+    0,
+    "와이파이로 일하고 싶다는 말로 들립니다."
+   ]
+  ]
+ },
+ {
+  "s": "카페 · CAFE",
+  "q": "커피를 주문했습니다. 점원이 묻습니다.",
+  "said": "For here or to go?",
+  "o": [
+   [
+    "To go, please.",
+    1,
+    "둘 중 하나를 골라 답했습니다."
+   ],
+   [
+    "Yes, please.",
+    0,
+    "둘 중 하나를 골라야 해서 점원이 다시 묻습니다."
+   ],
+   [
+    "A large one.",
+    0,
+    "크기가 아니라 매장인지 포장인지를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "카페 · CAFE",
+  "q": "결제 직전, 점원이 묻습니다.",
+  "said": "Can I get a name for the order?",
+  "o": [
+   [
+    "Kim.",
+    1,
+    "이름을 불러 음료를 주는 방식입니다. 이름만 말하면 됩니다."
+   ],
+   [
+    "Iced americano.",
+    0,
+    "메뉴가 아니라 부를 이름을 물었습니다."
+   ],
+   [
+    "No, thank you.",
+    0,
+    "거절하면 음료를 찾을 방법이 없어집니다."
+   ]
+  ]
+ },
+ {
+  "s": "식당 · RESTAURANT",
+  "q": "식당 입구에서 직원이 묻습니다.",
+  "said": "How many?",
+  "o": [
+   [
+    "Two.",
+    1,
+    "인원수만 말하면 됩니다."
+   ],
+   [
+    "Seven o'clock.",
+    0,
+    "시간이 아니라 몇 명인지를 물었습니다."
+   ],
+   [
+    "Yes, very hungry.",
+    0,
+    "인원수를 답해야 자리를 안내받습니다."
+   ]
+  ]
+ },
+ {
+  "s": "식당 · RESTAURANT",
+  "q": "다 먹었습니다. 계산하고 싶어 직원을 부릅니다.",
+  "said": "Yes? What can I get you?",
+  "o": [
+   [
+    "Check, please.",
+    1,
+    "계산서를 달라는 가장 짧은 말입니다."
+   ],
+   [
+    "Finish, please.",
+    0,
+    "그릇을 치워 달라는 말로 들릴 수 있습니다."
+   ],
+   [
+    "How much is the menu?",
+    0,
+    "메뉴판 가격을 묻는 말로 들립니다."
+   ]
+  ]
+ },
+ {
+  "s": "마트 · STORE",
+  "q": "마트에서 물을 못 찾겠습니다. 직원에게 묻습니다.",
+  "said": "Hi, need any help?",
+  "o": [
+   [
+    "Where is the water?",
+    1,
+    "위치를 물었습니다. 통로 번호를 알려줍니다."
+   ],
+   [
+    "Is this water?",
+    0,
+    "눈앞의 물건이 물인지 묻는 말입니다."
+   ],
+   [
+    "How much is water?",
+    0,
+    "위치가 아니라 가격을 묻는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "마트 · STORE",
+  "q": "계산대 직원이 묻습니다. 봉투는 필요 없습니다.",
+  "said": "Do you need a bag?",
+  "o": [
+   [
+    "No, I'm good.",
+    1,
+    "I'm good은 '괜찮아요, 필요 없어요'라는 뜻입니다."
+   ],
+   [
+    "Yes, I'm good.",
+    0,
+    "달라는 건지 아닌지 헷갈려서 다시 묻습니다."
+   ],
+   [
+    "Card, please.",
+    0,
+    "결제 방법이 아니라 봉투를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "길 찾기 · STREET",
+  "q": "지하철역을 찾고 있습니다. 지나가는 사람에게 묻습니다.",
+  "said": "Yes?",
+  "o": [
+   [
+    "Sorry, subway station. Which way?",
+    1,
+    "문장이 아니어도 무엇을 찾는지와 방향을 물었습니다."
+   ],
+   [
+    "How long is the subway?",
+    0,
+    "지하철 길이를 묻는 말로 들립니다."
+   ],
+   [
+    "Is the subway open?",
+    0,
+    "운행하는지를 묻는 말입니다. 위치를 못 얻습니다."
+   ]
+  ]
+ },
+ {
+  "s": "길 찾기 · STREET",
+  "q": "길을 알려주는데 말이 너무 빨라 못 알아들었습니다.",
+  "said": "...then take a left at the second light, okay?",
+  "o": [
+   [
+    "Sorry, could you say that slowly?",
+    1,
+    "천천히 다시 말해 달라고 했습니다. 가장 먼저 익힐 말입니다."
+   ],
+   [
+    "I'm sorry.",
+    0,
+    "사과로만 들려서 대화가 끝납니다."
+   ],
+   [
+    "Okay, thank you.",
+    0,
+    "알아들은 줄 알고 그냥 갑니다."
+   ]
+  ]
+ },
+ {
+  "s": "약국 · PHARMACY",
+  "q": "머리가 아픕니다. 약사에게 말합니다.",
+  "said": "Hi, what can I do for you?",
+  "o": [
+   [
+    "I have a headache. Do you have something?",
+    1,
+    "증상을 말하고 약을 달라고 했습니다."
+   ],
+   [
+    "My head is busy.",
+    0,
+    "아프다는 뜻이 전달되지 않습니다."
+   ],
+   [
+    "I want a hospital.",
+    0,
+    "병원을 찾는다는 말입니다. 약을 못 받습니다."
+   ]
+  ]
+ },
+ {
+  "s": "약국 · PHARMACY",
+  "q": "약사가 약을 꺼내며 묻습니다.",
+  "said": "Are you allergic to anything?",
+  "o": [
+   [
+    "No allergies.",
+    1,
+    "알레르기가 없다고 답했습니다."
+   ],
+   [
+    "Yes, please.",
+    0,
+    "알레르기가 있다는 뜻이 되어 약을 다시 고릅니다."
+   ],
+   [
+    "Twice a day.",
+    0,
+    "복용 횟수가 아니라 알레르기를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "문제 상황 · TROUBLE",
+  "q": "공항에서 짐이 나오지 않습니다. 직원에게 말합니다.",
+  "said": "Can I help you?",
+  "o": [
+   [
+    "My bag didn't come out.",
+    1,
+    "짐이 안 나왔다는 사실이 전달됩니다."
+   ],
+   [
+    "I forgot my bag at home.",
+    0,
+    "집에 두고 왔다는 말이라 도와줄 일이 없어집니다."
+   ],
+   [
+    "My bag is heavy.",
+    0,
+    "무겁다는 말입니다. 분실 접수로 이어지지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "문제 상황 · TROUBLE",
+  "q": "계산대에서 점원이 말합니다.",
+  "said": "Sorry, your card was declined.",
+  "o": [
+   [
+    "Let me try another card.",
+    1,
+    "카드가 거절됐다는 말에 다른 카드를 내밀었습니다."
+   ],
+   [
+    "Okay, keep the change.",
+    0,
+    "잔돈은 가지라는 말입니다. 결제가 안 된 상태입니다."
+   ],
+   [
+    "Thank you. Bye.",
+    0,
+    "결제가 안 됐는데 나가는 셈입니다."
+   ]
+  ]
+ },
+ {
+  "s": "잡담 · SMALL TALK",
+  "q": "엘리베이터에서 옆 사람이 인사합니다.",
+  "said": "Hey, how's it going?",
+  "o": [
+   [
+    "Good, you?",
+    1,
+    "인사입니다. 짧게 답하고 되물으면 됩니다."
+   ],
+   [
+    "I'm going to the hotel.",
+    0,
+    "어디 가는지 물은 게 아니라 인사입니다."
+   ],
+   [
+    "It's going at seven.",
+    0,
+    "시간을 물은 게 아닙니다."
+   ]
+  ]
+ },
+ {
+  "s": "잡담 · SMALL TALK",
+  "q": "옆자리 사람이 묻습니다.",
+  "said": "So, what do you do?",
+  "o": [
+   [
+    "I'm an office worker.",
+    1,
+    "직업을 묻는 말입니다."
+   ],
+   [
+    "I'm doing fine.",
+    0,
+    "안부 대답입니다. 직업을 물었습니다."
+   ],
+   [
+    "I do it now.",
+    0,
+    "지금 한다는 말로 들립니다. 직업을 말해야 합니다."
+   ]
+  ]
+ },
+ {
+  "s": "입국심사 · IMMIGRATION · 돌발",
+  "q": "입국심사관이 여권을 보다가 말합니다.",
+  "said": "Step to the side, please. We have a few more questions.",
+  "o": [
+   [
+    "Okay. Is there a problem?",
+    1,
+    "지시에 따르면서 무슨 일인지 물었습니다."
+   ],
+   [
+    "No, thank you.",
+    0,
+    "거절할 수 있는 제안이 아니라 지시입니다."
+   ],
+   [
+    "Yes, I ask questions.",
+    0,
+    "내가 질문하겠다는 말로 들립니다."
+   ]
+  ]
+ },
+ {
+  "s": "택시 · TAXI · 돌발",
+  "q": "카드를 내밀자 택시 기사가 말합니다.",
+  "said": "Sorry, cash only. The card reader's broken.",
+  "o": [
+   [
+    "Is there an ATM near here?",
+    1,
+    "현금만 된다는 말에 현금 찾을 곳을 물었습니다."
+   ],
+   [
+    "Okay, card, please.",
+    0,
+    "카드가 안 된다고 했는데 다시 카드를 내민 셈입니다."
+   ],
+   [
+    "No problem. Bye.",
+    0,
+    "요금을 안 내고 내리는 셈입니다."
+   ]
+  ]
+ },
+ {
+  "s": "숙소 · HOTEL · 돌발",
+  "q": "프런트 직원이 화면을 보며 말합니다.",
+  "said": "I'm sorry, I can't find your reservation.",
+  "o": [
+   [
+    "Here is my confirmation email.",
+    1,
+    "예약 확인 메일을 보여주면 다시 찾아봅니다."
+   ],
+   [
+    "Okay, thank you. Good night.",
+    0,
+    "방 없이 돌아서는 셈입니다."
+   ],
+   [
+    "Yes, I can't find it.",
+    0,
+    "나도 못 찾겠다는 말이라 해결되지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "카페 · CAFE · 돌발",
+  "q": "두유 라테를 주문했는데 점원이 말합니다.",
+  "said": "Sorry, we're out of soy milk. Is oat okay?",
+  "o": [
+   [
+    "Oat is fine.",
+    1,
+    "두유가 떨어져 귀리 우유를 권했고 괜찮다고 답했습니다."
+   ],
+   [
+    "Yes, soy milk, please.",
+    0,
+    "없다고 한 것을 다시 주문했습니다."
+   ],
+   [
+    "No, I'm out.",
+    0,
+    "뜻이 전달되지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "식당 · RESTAURANT · 돌발",
+  "q": "주문하지 않은 음식이 나왔습니다.",
+  "said": "Here you go. Enjoy!",
+  "o": [
+   [
+    "Sorry, I didn't order this.",
+    1,
+    "주문한 음식이 아니라는 사실이 전달됩니다."
+   ],
+   [
+    "Thank you. You too.",
+    0,
+    "그대로 받는 셈입니다."
+   ],
+   [
+    "I don't order here.",
+    0,
+    "여기서는 주문하지 않는다는 말로 들립니다."
+   ]
+  ]
+ },
+ {
+  "s": "마트 · STORE · 돌발",
+  "q": "환불하려는데 영수증이 없습니다. 직원이 묻습니다.",
+  "said": "Do you have the receipt?",
+  "o": [
+   [
+    "No. I paid with this card.",
+    1,
+    "영수증은 없지만 결제한 카드로 확인해 달라고 했습니다."
+   ],
+   [
+    "Yes, I receive it.",
+    0,
+    "영수증이 있다는 뜻이 되어 보여 달라고 합니다."
+   ],
+   [
+    "No, thank you.",
+    0,
+    "환불을 포기하는 말이 됩니다."
+   ]
+  ]
+ },
+ {
+  "s": "길 찾기 · STREET · 돌발",
+  "q": "길을 물었더니 상대가 말합니다.",
+  "said": "Sorry, I'm not from around here.",
+  "o": [
+   [
+    "Okay, thanks anyway.",
+    1,
+    "상대도 이 동네를 모른다는 말입니다. 인사하고 다른 사람에게 묻습니다."
+   ],
+   [
+    "Great. Which way?",
+    0,
+    "모른다고 했는데 다시 방향을 물었습니다."
+   ],
+   [
+    "Slowly, please.",
+    0,
+    "못 알아들은 게 아니라 상대가 길을 모르는 것입니다."
+   ]
+  ]
+ },
+ {
+  "s": "약국 · PHARMACY · 돌발",
+  "q": "약 이름을 말하자 약사가 말합니다.",
+  "said": "You need a prescription for that.",
+  "o": [
+   [
+    "Is there something without a prescription?",
+    1,
+    "처방전 없이 살 수 있는 다른 약을 물었습니다."
+   ],
+   [
+    "Yes, one prescription, please.",
+    0,
+    "처방전은 약국에서 사는 것이 아닙니다."
+   ],
+   [
+    "Okay, how much?",
+    0,
+    "처방전이 없으면 팔 수 없다는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "문제 상황 · TROUBLE · 돌발",
+  "q": "항공사 직원이 말합니다.",
+  "said": "I'm afraid your flight has been canceled.",
+  "o": [
+   [
+    "Can I get on the next flight?",
+    1,
+    "결항이라는 말에 다음 비행기를 요청했습니다."
+   ],
+   [
+    "Okay. Where is the gate?",
+    0,
+    "결항됐는데 탑승구를 물었습니다."
+   ],
+   [
+    "Yes, cancel, please.",
+    0,
+    "내가 취소해 달라는 말이 됩니다."
+   ]
+  ]
+ },
+ {
+  "s": "잡담 · SMALL TALK · 돌발",
+  "q": "상대가 빠르게 뭔가를 물었는데 못 알아들었습니다.",
+  "said": "So whaddaya think of the city so far?",
+  "o": [
+   [
+    "Sorry? One more time?",
+    1,
+    "못 알아들었으면 바로 되묻는 것이 가장 안전합니다."
+   ],
+   [
+    "Yes.",
+    0,
+    "뜻을 모르고 Yes라고 하면 대화가 엉뚱하게 흘러갑니다."
+   ],
+   [
+    "I think so far.",
+    0,
+    "질문에 답이 되지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "공항·환승 · AIRPORT",
+  "q": "공항 체크인 카운터 직원이 묻습니다.",
+  "said": "Are you checking any bags?",
+  "o": [
+   [
+    "Yes, one bag.",
+    1,
+    "부칠 짐이 있는지 물었고 개수를 답했습니다."
+   ],
+   [
+    "Yes, I checked.",
+    0,
+    "확인했다는 말로 들립니다. 부칠 짐 개수를 말해야 합니다."
+   ],
+   [
+    "No, I'm checking in.",
+    0,
+    "체크인은 이미 하는 중입니다. 짐을 부칠지 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "공항·환승 · AIRPORT",
+  "q": "탑승구를 못 찾겠습니다. 탑승권을 보여주며 직원에게 묻습니다.",
+  "said": "Can I help you?",
+  "o": [
+   [
+    "Where is this gate?",
+    1,
+    "탑승권을 보여주며 위치를 물었습니다."
+   ],
+   [
+    "When is the gate?",
+    0,
+    "시간을 묻는 말입니다. 위치를 못 얻습니다."
+   ],
+   [
+    "Is this a gate?",
+    0,
+    "여기가 탑승구인지 묻는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "버스·지하철 · TRANSIT",
+  "q": "버스에 오르며 시내로 가는지 기사에게 확인합니다.",
+  "said": "Morning.",
+  "o": [
+   [
+    "Does this bus go downtown?",
+    1,
+    "이 버스가 시내로 가는지 물었습니다."
+   ],
+   [
+    "Is this bus downtown?",
+    0,
+    "여기가 시내냐는 말로 들립니다."
+   ],
+   [
+    "Where is this bus from?",
+    0,
+    "어디서 온 버스인지 묻는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "버스·지하철 · TRANSIT",
+  "q": "기차표를 삽니다. 창구 직원이 묻습니다.",
+  "said": "One way or round trip?",
+  "o": [
+   [
+    "One way.",
+    1,
+    "편도와 왕복 중 하나를 골라 답했습니다."
+   ],
+   [
+    "Yes, one.",
+    0,
+    "둘 중 하나를 골라야 해서 다시 묻습니다."
+   ],
+   [
+    "Two people.",
+    0,
+    "인원이 아니라 편도인지 왕복인지를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "옷가게 · SHOPPING",
+  "q": "옷가게에서 구경만 하고 싶습니다. 직원이 다가옵니다.",
+  "said": "Can I help you find anything?",
+  "o": [
+   [
+    "I'm just looking, thanks.",
+    1,
+    "구경만 한다는 말입니다. 직원이 물러납니다."
+   ],
+   [
+    "No, I can't.",
+    0,
+    "내가 못 한다는 말이라 뜻이 통하지 않습니다."
+   ],
+   [
+    "Yes, I find.",
+    0,
+    "도와 달라는 뜻이 되어 직원이 계속 따라옵니다."
+   ]
+  ]
+ },
+ {
+  "s": "옷가게 · SHOPPING",
+  "q": "마음에 드는 옷을 입어 보고 싶습니다.",
+  "said": "How's everything going?",
+  "o": [
+   [
+    "Can I try this on?",
+    1,
+    "입어 봐도 되는지 물었습니다. 탈의실로 안내받습니다."
+   ],
+   [
+    "Can I wear this out?",
+    0,
+    "입고 나가겠다는 말입니다. 계산부터 하자고 합니다."
+   ],
+   [
+    "Do you try this?",
+    0,
+    "직원에게 입어 보냐고 묻는 말이 됩니다."
+   ]
+  ]
+ },
+ {
+  "s": "관광지 · TICKETS",
+  "q": "관광지 매표소 직원이 묻습니다.",
+  "said": "How many tickets?",
+  "o": [
+   [
+    "Two adults.",
+    1,
+    "인원과 구분을 답했습니다."
+   ],
+   [
+    "Twenty dollars.",
+    0,
+    "가격이 아니라 몇 장인지를 물었습니다."
+   ],
+   [
+    "At two o'clock.",
+    0,
+    "시간이 아니라 몇 장인지를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "관광지 · TICKETS",
+  "q": "일행과 사진을 찍고 싶어 지나가는 사람을 불렀습니다.",
+  "said": "Sure, what's up?",
+  "o": [
+   [
+    "Could you take our picture?",
+    1,
+    "우리 사진을 찍어 달라고 부탁했습니다."
+   ],
+   [
+    "Can I take your picture?",
+    0,
+    "상대방을 찍겠다는 말입니다."
+   ],
+   [
+    "Do you have a picture?",
+    0,
+    "사진을 갖고 있냐는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "전화 예약 · PHONE",
+  "q": "식당에 전화로 예약합니다. 오늘 저녁 7시, 두 명입니다.",
+  "said": "Thanks for calling. How can I help?",
+  "o": [
+   [
+    "A table for two, tonight at seven.",
+    1,
+    "인원, 날짜, 시간이 다 전달됩니다."
+   ],
+   [
+    "I want to eat seven.",
+    0,
+    "일곱 개를 먹겠다는 말로 들립니다."
+   ],
+   [
+    "Two tables for seven, please.",
+    0,
+    "7명이 앉을 테이블 두 개로 들립니다."
+   ]
+  ]
+ },
+ {
+  "s": "전화 예약 · PHONE",
+  "q": "통화 중에 상대가 말합니다.",
+  "said": "Can you hold for a moment?",
+  "o": [
+   [
+    "Sure.",
+    1,
+    "잠깐 기다려 달라는 말입니다. 기다리면 됩니다."
+   ],
+   [
+    "Yes, I'm holding my phone.",
+    0,
+    "전화기를 들고 있다는 말입니다. 기다릴 수 있는지 물었습니다."
+   ],
+   [
+    "No, thank you. Bye.",
+    0,
+    "끊겠다는 말이 되어 통화가 끝납니다."
+   ]
+  ]
+ },
+ {
+  "s": "환전·ATM · MONEY",
+  "q": "환전소 직원이 돈을 세기 전에 묻습니다.",
+  "said": "How would you like your bills?",
+  "o": [
+   [
+    "Small bills, please.",
+    1,
+    "어떤 권종으로 줄지 물었고 소액권을 달라고 했습니다."
+   ],
+   [
+    "By card, please.",
+    0,
+    "결제 방법이 아니라 지폐 종류를 물었습니다."
+   ],
+   [
+    "I like bills.",
+    0,
+    "지폐를 좋아한다는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "환전·ATM · MONEY",
+  "q": "ATM이 카드를 삼켰습니다. 은행 직원에게 말합니다.",
+  "said": "What seems to be the problem?",
+  "o": [
+   [
+    "The ATM took my card.",
+    1,
+    "기계가 카드를 가져갔다는 사실이 전달됩니다."
+   ],
+   [
+    "I took the ATM card.",
+    0,
+    "내가 카드를 가져갔다는 말입니다."
+   ],
+   [
+    "My card is ATM.",
+    0,
+    "무슨 일이 생겼는지 전달되지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "병원 · CLINIC",
+  "q": "예약 없이 병원에 왔습니다. 접수 직원이 묻습니다.",
+  "said": "Do you have an appointment?",
+  "o": [
+   [
+    "No. Can I see a doctor today?",
+    1,
+    "예약이 없다고 답하고 오늘 진료가 되는지 물었습니다."
+   ],
+   [
+    "Yes, at the hotel.",
+    0,
+    "숙소 예약을 답한 셈입니다. 진료 예약을 물었습니다."
+   ],
+   [
+    "No, thank you.",
+    0,
+    "진료를 거절하는 말이 됩니다."
+   ]
+  ]
+ },
+ {
+  "s": "병원 · CLINIC",
+  "q": "의사가 증상을 듣고 묻습니다.",
+  "said": "How long have you had this?",
+  "o": [
+   [
+    "Three days.",
+    1,
+    "언제부터인지 기간을 답했습니다."
+   ],
+   [
+    "About ten centimeters.",
+    0,
+    "길이가 아니라 기간을 물었습니다."
+   ],
+   [
+    "I have it here.",
+    0,
+    "어디인지가 아니라 얼마나 됐는지를 물었습니다."
+   ]
+  ]
+ },
+ {
+  "s": "집·이웃 · HOME",
+  "q": "복도에서 이웃이 말을 겁니다.",
+  "said": "Hi, did you just move in?",
+  "o": [
+   [
+    "Yes, last week. I'm Kim.",
+    1,
+    "이사 왔다고 답하고 이름을 말했습니다."
+   ],
+   [
+    "No, I don't move.",
+    0,
+    "움직이지 않는다는 말로 들립니다."
+   ],
+   [
+    "Yes, I'm moving out.",
+    0,
+    "이사를 나간다는 뜻입니다."
+   ]
+  ]
+ },
+ {
+  "s": "집·이웃 · HOME",
+  "q": "온수가 안 나옵니다. 집주인에게 전화했습니다.",
+  "said": "Hello? What's going on?",
+  "o": [
+   [
+    "There is no hot water.",
+    1,
+    "온수가 안 나온다는 사실이 전달됩니다."
+   ],
+   [
+    "The water is not cool.",
+    0,
+    "물이 시원하지 않다는 말입니다."
+   ],
+   [
+    "I don't like hot water.",
+    0,
+    "온수를 싫어한다는 말입니다."
+   ]
+  ]
+ },
+ {
+  "s": "직장 · WORK",
+  "q": "회의 날짜를 잡는 중입니다. 동료가 묻습니다.",
+  "said": "Does Thursday work for you?",
+  "o": [
+   [
+    "Thursday works.",
+    1,
+    "그날 일정이 괜찮냐는 질문입니다. 된다고 답했습니다."
+   ],
+   [
+    "Yes, I work on Thursday.",
+    0,
+    "그날 근무한다는 말입니다. 일정이 되는지를 물었습니다."
+   ],
+   [
+    "No, Thursday has no job.",
+    0,
+    "뜻이 전달되지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "직장 · WORK",
+  "q": "동료가 부탁합니다.",
+  "said": "Can you send me the file by end of day?",
+  "o": [
+   [
+    "Sure, I'll send it today.",
+    1,
+    "오늘 안에 보내 달라는 말에 그러겠다고 했습니다."
+   ],
+   [
+    "Yes, the day is ending.",
+    0,
+    "하루가 끝나간다는 말입니다. 파일 얘기가 빠졌습니다."
+   ],
+   [
+    "I sent my day.",
+    0,
+    "뜻이 전달되지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "긴급 상황 · EMERGENCY",
+  "q": "길에서 사람이 쓰러졌습니다. 옆 사람에게 외칩니다.",
+  "said": "Oh no, what happened?",
+  "o": [
+   [
+    "Call an ambulance, please!",
+    1,
+    "구급차를 불러 달라는 말입니다."
+   ],
+   [
+    "I need a taxi.",
+    0,
+    "택시를 찾는 말입니다. 구급차가 오지 않습니다."
+   ],
+   [
+    "Is there a pharmacy?",
+    0,
+    "약국을 찾는 말입니다. 급한 상황이 전달되지 않습니다."
+   ]
+  ]
+ },
+ {
+  "s": "긴급 상황 · EMERGENCY",
+  "q": "여권을 잃어버려 경찰서에 왔습니다.",
+  "said": "What can I do for you?",
+  "o": [
+   [
+    "I lost my passport. I need a report.",
+    1,
+    "분실 사실과 필요한 서류가 전달됩니다."
+   ],
+   [
+    "I forgot my password.",
+    0,
+    "비밀번호를 잊었다는 말입니다."
+   ],
+   [
+    "My passport is old.",
+    0,
+    "여권이 오래됐다는 말입니다."
+   ]
+  ]
+ }
+]
