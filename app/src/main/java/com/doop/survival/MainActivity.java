@@ -20,6 +20,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
+        // 화면(페이지)이 위젯과 같은 내용과 녹음을 쓰도록 이어 준다
+        web.addJavascriptInterface(new Bridge(getApplicationContext()), "Android");
         setContentView(web);
         // 앱을 열면 저장소의 최신 문제·카드를 바로 받아와 위젯에 반영한다
         final android.content.Context app = getApplicationContext();
@@ -36,6 +38,35 @@ public class MainActivity extends Activity {
             web.loadUrl("file:///android_asset/index.html");
         } else {
             web.restoreState(saved);
+        }
+    }
+
+    /** 페이지에서 부르는 기능. 내용은 위젯과 같은 원본을 읽고, 소리는 앱에 든 녹음을 튼다. */
+    static final class Bridge {
+        private final android.content.Context app;
+
+        Bridge(android.content.Context app) {
+            this.app = app;
+        }
+
+        @android.webkit.JavascriptInterface
+        public String cards() {
+            return Content.load(app, "cards.json").toString();
+        }
+
+        @android.webkit.JavascriptInterface
+        public String picks() {
+            return Content.load(app, "picks.json").toString();
+        }
+
+        @android.webkit.JavascriptInterface
+        public boolean canSay(String text) {
+            return text != null && (Content.hasClip(app, Content.hash(text)) || Content.known(app, text));
+        }
+
+        @android.webkit.JavascriptInterface
+        public void say(String text) {
+            if (text != null) CardWidget.speak(app, text);
         }
     }
 

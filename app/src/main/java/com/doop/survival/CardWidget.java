@@ -151,6 +151,11 @@ public class CardWidget extends AppWidgetProvider {
         }
     }
 
+    /** 앱 화면에서 문장을 읽어 달라고 할 때 쓴다. */
+    static void speak(Context ctx, String text) {
+        say(ctx, text, null);
+    }
+
     /** 녹음이 폰에 없으면(새로 추가된 문장) 먼저 받아온 뒤 재생한다. */
     private static void say(Context ctx, String text, final PendingResult result) {
         final Context app = ctx.getApplicationContext();

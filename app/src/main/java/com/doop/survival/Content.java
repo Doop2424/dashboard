@@ -36,7 +36,7 @@ final class Content {
     /** 최신 설치 파일. 누르면 브라우저가 내려받는다. */
     static final String APK_URL = "https://github.com/Doop2424/dashboard/releases/download/survival-widget-latest/survival-english.apk";
     private static final String[] FILES = {"cards.json", "picks.json"};
-    private static final int MAX_CLIPS_PER_SYNC = 60;
+    private static final int MAX_CLIPS_PER_SYNC = 300;
     private static final Map<String, JSONArray> cache = new HashMap<>();
     private static final Map<String, Long> cacheTime = new HashMap<>();
     private static Set<String> assetClips;
@@ -161,7 +161,11 @@ final class Content {
         JSONArray picks = load(ctx, "picks.json");
         for (int i = 0; i < picks.length(); i++) texts.add(picks.optJSONObject(i).optString("said"));
         JSONArray cards = load(ctx, "cards.json");
-        for (int i = 0; i < cards.length(); i++) texts.add(cards.optJSONObject(i).optString("a"));
+        for (int i = 0; i < cards.length(); i++) {
+            texts.add(cards.optJSONObject(i).optString("a"));
+            String natural = cards.optJSONObject(i).optString("n");
+            if (!natural.isEmpty()) texts.add(natural);
+        }
         int tried = 0;
         for (String t : texts) {
             if (tried >= MAX_CLIPS_PER_SYNC) break;
@@ -185,6 +189,20 @@ final class Content {
         }
         e.apply();
         return changed;
+    }
+
+    /** 내용에 들어 있는 영어 문장이면 true (녹음이 있거나 받아올 수 있는 문장). */
+    static boolean known(Context ctx, String text) {
+        JSONArray picks = load(ctx, "picks.json");
+        for (int i = 0; i < picks.length(); i++) {
+            if (text.equals(picks.optJSONObject(i).optString("said"))) return true;
+        }
+        JSONArray cards = load(ctx, "cards.json");
+        for (int i = 0; i < cards.length(); i++) {
+            JSONObject c = cards.optJSONObject(i);
+            if (text.equals(c.optString("a")) || text.equals(c.optString("n"))) return true;
+        }
+        return false;
     }
 
     /** 저장소에 지금 설치된 것보다 새 버전이 있으면 true. 마지막으로 받아온 정보 기준. */
