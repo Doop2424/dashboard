@@ -7,6 +7,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -15,6 +18,8 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,6 +34,7 @@ import java.util.Random;
  * 홈 화면 위젯. 두 가지 방식을 오른쪽 위 버튼으로 바꾼다.
  * 고르기: 상대가 한 말을 보고 통하는 대답 고르기 → 결과와 이유 → 다음
  * 카드: 상황 한 줄 → 표현 보기 → 다음
+ * 듣기: 앱에 들어 있는 녹음을 재생. 고르기에서 "가리기"를 켜면 상대의 말을 글자 없이 소리로만 듣는다.
  * 날짜가 바뀌면 두 방식 모두 다음 문제로 넘어간다.
  */
 public class CardWidget extends AppWidgetProvider {
@@ -36,6 +42,10 @@ public class CardWidget extends AppWidgetProvider {
     static final String NEXT = "com.doop.survival.NEXT";
     static final String MODE = "com.doop.survival.MODE";
     static final String PICK = "com.doop.survival.PICK";
+    static final String SAY = "com.doop.survival.SAY";
+    static final String BLIND = "com.doop.survival.BLIND";
+    private static MediaPlayer player;
+    private static PendingResult playing;
     private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
     private static final int[] OPTS = {R.id.opt1, R.id.opt2, R.id.opt3};
     private static final Map<String, JSONArray> cache = new HashMap<>();
@@ -54,8 +64,15 @@ public class CardWidget extends AppWidgetProvider {
         }
         SharedPreferences p = prefs(ctx);
         boolean pick = isPick(p);
+        if (SAY.equals(action)) {
+            // 소리가 끝날 때까지 수신기를 살려 둔다. 화면은 바뀌지 않는다.
+            play(ctx, currentText(ctx, p, pick), goAsync());
+            return;
+        }
         SharedPreferences.Editor e = p.edit();
-        if (MODE.equals(action)) {
+        if (BLIND.equals(action)) {
+            e.putBoolean("blind", !p.getBoolean("blind", false));
+        } else if (MODE.equals(action)) {
             e.putString("mode", pick ? "card" : "pick");
         } else if (SHOW.equals(action)) {
             e.putBoolean("shown", !p.getBoolean("shown", false));
@@ -101,6 +118,65 @@ public class CardWidget extends AppWidgetProvider {
         return a;
     }
 
+    /** 지금 위젯에 떠 있는 문제에서 읽어 줄 영어 문장. */
+    private static String currentText(Context ctx, SharedPreferences p, boolean pick) {
+        long seed = p.getLong("seed", 0L);
+        JSONArray a = load(ctx, pick ? "picks.json" : "cards.json");
+        int n = a.length();
+        if (n == 0) return "";
+        int at = ((p.getInt(pick ? "ppos" : "pos", 0) % n) + n) % n;
+        JSONObject o = a.optJSONObject(shuffled(n, pick ? seed + 1 : seed).get(at));
+        return o == null ? "" : o.optString(pick ? "said" : "a");
+    }
+
+    private static void stopPlaying() {
+        if (player != null) {
+            try {
+                player.release();
+            } catch (Exception ignored) {
+            }
+            player = null;
+        }
+        if (playing != null) {
+            try {
+                playing.finish();
+            } catch (Exception ignored) {
+            }
+            playing = null;
+        }
+    }
+
+    /** 앱에 들어 있는 녹음 클립을 재생한다. 파일 이름은 문장의 MD5 앞 10자리. */
+    private static void play(Context ctx, String text, PendingResult result) {
+        stopPlaying();
+        playing = result;
+        try {
+            byte[] d = MessageDigest.getInstance("MD5").digest(text.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : d) hex.append(String.format("%02x", b));
+            MediaPlayer m = new MediaPlayer();
+            player = m;
+            m.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            try (AssetFileDescriptor fd = ctx.getAssets().openFd("clips/" + hex.substring(0, 10) + ".mp3")) {
+                m.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            }
+            m.setOnCompletionListener(x -> {
+                if (player == x) stopPlaying();
+            });
+            m.setOnErrorListener((x, what, extra) -> {
+                if (player == x) stopPlaying();
+                return true;
+            });
+            m.prepare();
+            m.start();
+        } catch (Exception ex) {
+            stopPlaying();
+        }
+    }
+
     private static PendingIntent broadcast(Context ctx, String action, int request) {
         Intent i = new Intent(ctx, CardWidget.class).setAction(action);
         return PendingIntent.getBroadcast(ctx, request, i, FLAGS);
@@ -140,6 +216,7 @@ public class CardWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.situ, openApp);
         v.setOnClickPendingIntent(R.id.mode, broadcast(ctx, MODE, 4));
         v.setOnClickPendingIntent(R.id.btn_next, broadcast(ctx, NEXT, 2));
+        v.setOnClickPendingIntent(R.id.btn_say, broadcast(ctx, SAY, 5));
         if (pick) fillPick(ctx, v, p, seed);
         else fillCard(ctx, v, p, seed);
         return v;
@@ -166,7 +243,9 @@ public class CardWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.answer2, natural);
             v.setViewVisibility(R.id.answer2, natural.isEmpty() ? View.GONE : View.VISIBLE);
             v.setTextViewText(R.id.btn_show, "가리기");
+            v.setViewVisibility(R.id.btn_say, View.VISIBLE);
         } else {
+            v.setViewVisibility(R.id.btn_say, View.GONE);
             v.setTextViewText(R.id.answer, "속으로 영어로 말해 보세요.");
             v.setTextColor(R.id.answer, ctx.getColor(R.color.muted));
             v.setViewVisibility(R.id.answer2, View.GONE);
@@ -190,7 +269,13 @@ public class CardWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.scene, q.optString("s", "생존영어"));
         v.setTextViewText(R.id.count, (at + 1) + " / " + n);
         v.setTextViewText(R.id.situ, q.optString("q"));
-        v.setTextViewText(R.id.said, "“" + q.optString("said") + "”");
+        int answered = p.getInt("chosen", -1);
+        boolean blind = p.getBoolean("blind", false);
+        boolean hide = blind && answered < 0;
+        v.setTextViewText(R.id.said, hide ? "듣기를 눌러 소리로만 들어 보세요." : "“" + q.optString("said") + "”");
+        v.setTextColor(R.id.said, ctx.getColor(hide ? R.color.muted : R.color.sign));
+        v.setTextViewText(R.id.btn_blind, blind ? "글자 보기" : "가리기");
+        v.setOnClickPendingIntent(R.id.btn_blind, broadcast(ctx, BLIND, 6));
 
         // 보기 순서는 문제마다 고정된 무작위 (다시 그려도 순서가 바뀌지 않게)
         List<Integer> order = shuffled(OPTS.length, seed * 31 + ppos);
