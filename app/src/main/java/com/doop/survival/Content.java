@@ -31,6 +31,10 @@ import java.util.Set;
  */
 final class Content {
     static final String BASE = "https://raw.githubusercontent.com/Doop2424/dashboard/survival-widget/content/";
+    /** 새 버전 확인용: 저장소의 빌드 설정에 적힌 버전 번호를 읽는다. */
+    static final String VERSION_URL = "https://raw.githubusercontent.com/Doop2424/dashboard/survival-widget/app/build.gradle";
+    /** 최신 설치 파일. 누르면 브라우저가 내려받는다. */
+    static final String APK_URL = "https://github.com/Doop2424/dashboard/releases/download/survival-widget-latest/survival-english.apk";
     private static final String[] FILES = {"cards.json", "picks.json"};
     private static final int MAX_CLIPS_PER_SYNC = 60;
     private static final Map<String, JSONArray> cache = new HashMap<>();
@@ -166,9 +170,31 @@ final class Content {
             tried++;
             fetchClip(ctx, h);
         }
-        ctx.getSharedPreferences("widget", Context.MODE_PRIVATE).edit()
-                .putLong("synced", System.currentTimeMillis()).apply();
+        android.content.SharedPreferences.Editor e = ctx.getSharedPreferences("widget", Context.MODE_PRIVATE).edit()
+                .putLong("synced", System.currentTimeMillis());
+        byte[] gradle = get(VERSION_URL);
+        if (gradle != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("versionCode\\s+(\\d+)")
+                    .matcher(new String(gradle, StandardCharsets.UTF_8));
+            if (m.find()) {
+                try {
+                    e.putLong("latest", Long.parseLong(m.group(1)));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        e.apply();
         return changed;
+    }
+
+    /** 저장소에 지금 설치된 것보다 새 버전이 있으면 true. 마지막으로 받아온 정보 기준. */
+    static boolean updateAvailable(Context ctx) {
+        try {
+            long mine = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).getLongVersionCode();
+            return ctx.getSharedPreferences("widget", Context.MODE_PRIVATE).getLong("latest", 0L) > mine;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** 6시간마다 받아오도록 예약한다. 처음에는 바로 한 번 받아온다. 여러 번 불러도 한 번만 예약된다. */

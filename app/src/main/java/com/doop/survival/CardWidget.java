@@ -332,6 +332,14 @@ public class CardWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.btn_say, broadcast(ctx, pick ? SAY_PICK : SAY_CARD, pick ? 5 : 8));
         if (pick) fillPick(ctx, v, p, seed);
         else fillCard(ctx, v, p, seed);
+        // 새 버전이 있으면 오른쪽 위 숫자 자리에 알리고, 누르면 설치 파일을 내려받게 한다
+        if (Content.updateAvailable(ctx)) {
+            Intent get = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Content.APK_URL))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            v.setTextViewText(R.id.count, "새 버전 받기 ↓");
+            v.setTextColor(R.id.count, ctx.getColor(R.color.sign));
+            v.setOnClickPendingIntent(R.id.count, PendingIntent.getActivity(ctx, 11, get, FLAGS));
+        }
         return v;
     }
 
