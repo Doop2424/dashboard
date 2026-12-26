@@ -201,14 +201,14 @@
             android:textColor="@color/ink"
             android:textSize="12sp" />
         <TextView
-            android:id="@+id/btn_open"
+            android:id="@+id/btn_scene"
             android:layout_width="0dp"
             android:layout_height="34dp"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
             android:background="@drawable/btn_dark"
             android:gravity="center"
-            android:text="앱 열기"
+            android:text="상황 선택"
             android:textColor="@color/ink"
             android:textSize="12sp" />
 

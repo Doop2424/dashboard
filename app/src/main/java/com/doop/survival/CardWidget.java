@@ -26,10 +26,12 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * 홈 화면 위젯. 두 가지 방식을 오른쪽 위 버튼으로 바꾼다.
@@ -38,6 +40,7 @@ import java.util.Random;
  * 듣기: 앱에 들어 있는 녹음을 재생. 고르기에서 "가리기"를 켜면 상대의 말을 글자 없이 소리로만 듣는다.
  * 크기: 2x1, 4x1, 2x2는 카드만, 4x2는 지금 방식, 4x3 이상은 큰 글씨와 아래 메뉴.
  * 내용: 저장소 content 폴더의 문제·카드·녹음을 하루에 몇 번 받아와 쓴다 (Content, SyncJob).
+ * 상황: 장면 이름을 누르면 나올 상황을 고른다 (SceneActivity). 고르지 않으면 전체.
  * 날짜가 바뀌면 두 방식 모두 다음 문제로 넘어간다.
  */
 public class CardWidget extends AppWidgetProvider {
@@ -122,10 +125,11 @@ public class CardWidget extends AppWidgetProvider {
     private static String currentText(Context ctx, SharedPreferences p, boolean pick) {
         long seed = p.getLong("seed", 0L);
         JSONArray a = load(ctx, pick ? "picks.json" : "cards.json");
-        int n = a.length();
+        List<Integer> pool = pool(a, p);
+        int n = pool.size();
         if (n == 0) return "";
         int at = ((p.getInt(pick ? "ppos" : "pos", 0) % n) + n) % n;
-        JSONObject o = a.optJSONObject(shuffled(n, pick ? seed + 1 : seed).get(at));
+        JSONObject o = a.optJSONObject(pool.get(shuffled(n, pick ? seed + 1 : seed).get(at)));
         return o == null ? "" : o.optString(pick ? "said" : "a");
     }
 
@@ -195,6 +199,38 @@ public class CardWidget extends AppWidgetProvider {
         return PendingIntent.getBroadcast(ctx, request, i, FLAGS);
     }
 
+    /** 장면 이름. 돌발 문제는 원래 장면에 묶는다. */
+    static String sceneOf(JSONObject o) {
+        String s = o == null ? "" : o.optString("s");
+        int cut = s.indexOf(" · 돌발");
+        return cut >= 0 ? s.substring(0, cut) : s;
+    }
+
+    /** 내용에 들어 있는 장면 이름들 (처음 나온 순서). */
+    static List<String> scenes(Context ctx) {
+        Set<String> names = new LinkedHashSet<>();
+        for (String file : new String[]{"cards.json", "picks.json"}) {
+            JSONArray a = load(ctx, file);
+            for (int i = 0; i < a.length(); i++) {
+                String s = sceneOf(a.optJSONObject(i));
+                if (!s.isEmpty()) names.add(s);
+            }
+        }
+        return new ArrayList<>(names);
+    }
+
+    /** 고른 상황에 해당하는 항목 번호들. 고른 것이 없거나 해당 항목이 없으면 전체. */
+    private static List<Integer> pool(JSONArray a, SharedPreferences p) {
+        Set<String> chosen = p.getStringSet("scenes", null);
+        List<Integer> all = new ArrayList<>();
+        List<Integer> some = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) {
+            all.add(i);
+            if (chosen != null && chosen.contains(sceneOf(a.optJSONObject(i)))) some.add(i);
+        }
+        return some.isEmpty() ? all : some;
+    }
+
     private static List<Integer> shuffled(int n, long seed) {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < n; i++) order.add(i);
@@ -240,9 +276,13 @@ public class CardWidget extends AppWidgetProvider {
         Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent openApp = PendingIntent.getActivity(ctx, 3, open, FLAGS);
         v.setOnClickPendingIntent(R.id.tag, openApp);
-        v.setOnClickPendingIntent(R.id.scene, openApp);
         v.setOnClickPendingIntent(R.id.situ, openApp);
-        v.setOnClickPendingIntent(R.id.btn_open, openApp);
+        // 장면 이름이나 "상황 선택"을 누르면 나올 상황을 고르는 창이 뜬다
+        Intent choose = new Intent(ctx, SceneActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent chooseScene = PendingIntent.getActivity(ctx, 9, choose, FLAGS);
+        v.setOnClickPendingIntent(R.id.scene, chooseScene);
+        v.setOnClickPendingIntent(R.id.btn_scene, chooseScene);
         v.setOnClickPendingIntent(R.id.mode, broadcast(ctx, MODE, 4));
         v.setOnClickPendingIntent(R.id.btn_next, broadcast(ctx, pick ? NEXT_PICK : NEXT_CARD, pick ? 2 : 7));
         v.setOnClickPendingIntent(R.id.btn_say, broadcast(ctx, pick ? SAY_PICK : SAY_CARD, pick ? 5 : 8));
@@ -255,16 +295,17 @@ public class CardWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.btn_show, broadcast(ctx, SHOW, 1));
         v.setOnClickPendingIntent(R.id.c_text, broadcast(ctx, SHOW, 1));
         JSONArray cs = load(ctx, "cards.json");
-        int n = cs.length();
+        List<Integer> pool = pool(cs, p);
+        int n = pool.size();
         if (n == 0) {
             v.setTextViewText(R.id.situ, "카드를 불러오지 못했습니다. 앱을 다시 설치해 주세요.");
             v.setTextViewText(R.id.c_text, "카드를 불러오지 못했습니다.");
             return;
         }
         int at = ((p.getInt("pos", 0) % n) + n) % n;
-        JSONObject c = cs.optJSONObject(shuffled(n, seed).get(at));
+        JSONObject c = cs.optJSONObject(pool.get(shuffled(n, seed).get(at)));
         if (c == null) c = new JSONObject();
-        v.setTextViewText(R.id.scene, c.optString("s", "생존영어"));
+        v.setTextViewText(R.id.scene, c.optString("s", "생존영어") + " ▾");
         v.setTextViewText(R.id.count, (at + 1) + " / " + n);
         v.setTextViewText(R.id.situ, c.optString("q"));
         String natural = c.optString("n");
@@ -290,18 +331,19 @@ public class CardWidget extends AppWidgetProvider {
 
     private static void fillPick(Context ctx, RemoteViews v, SharedPreferences p, long seed) {
         JSONArray ps = load(ctx, "picks.json");
-        int n = ps.length();
+        List<Integer> pool = pool(ps, p);
+        int n = pool.size();
         if (n == 0) {
             v.setTextViewText(R.id.situ, "문제를 불러오지 못했습니다. 앱을 다시 설치해 주세요.");
             return;
         }
         int ppos = p.getInt("ppos", 0);
         int at = ((ppos % n) + n) % n;
-        JSONObject q = ps.optJSONObject(shuffled(n, seed + 1).get(at));
+        JSONObject q = ps.optJSONObject(pool.get(shuffled(n, seed + 1).get(at)));
         if (q == null) q = new JSONObject();
         JSONArray o = q.optJSONArray("o");
         if (o == null) o = new JSONArray();
-        v.setTextViewText(R.id.scene, q.optString("s", "생존영어"));
+        v.setTextViewText(R.id.scene, q.optString("s", "생존영어") + " ▾");
         v.setTextViewText(R.id.count, (at + 1) + " / " + n);
         v.setTextViewText(R.id.situ, q.optString("q"));
         int answered = p.getInt("chosen", -1);

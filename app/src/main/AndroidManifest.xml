@@ -16,6 +16,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".SceneActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/scene_title"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.DeviceDefault.Dialog" />
         <receiver
             android:name=".CardWidget"
             android:exported="true"
