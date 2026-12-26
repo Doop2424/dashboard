@@ -41,6 +41,7 @@ import java.util.Set;
  * 크기: 2x1, 4x1, 2x2는 카드만, 4x2는 지금 방식, 4x3 이상은 큰 글씨와 아래 메뉴.
  * 내용: 저장소 content 폴더의 문제·카드·녹음을 하루에 몇 번 받아와 쓴다 (Content, SyncJob).
  * 상황: 장면 이름을 누르면 나올 상황을 고른다 (SceneActivity). 고르지 않으면 전체.
+ * 빈도: 내용의 f(1~3)를 별표로 보여 주고, 별이 많은 것부터 낸다.
  * 날짜가 바뀌면 두 방식 모두 다음 문제로 넘어간다.
  */
 public class CardWidget extends AppWidgetProvider {
@@ -129,7 +130,7 @@ public class CardWidget extends AppWidgetProvider {
         int n = pool.size();
         if (n == 0) return "";
         int at = ((p.getInt(pick ? "ppos" : "pos", 0) % n) + n) % n;
-        JSONObject o = a.optJSONObject(pool.get(shuffled(n, pick ? seed + 1 : seed).get(at)));
+        JSONObject o = a.optJSONObject(ordered(a, pool, pick ? seed + 1 : seed).get(at));
         return o == null ? "" : o.optString(pick ? "said" : "a");
     }
 
@@ -231,6 +232,49 @@ public class CardWidget extends AppWidgetProvider {
         return some.isEmpty() ? all : some;
     }
 
+    /** 빈도 별표. f가 3이면 ★★★, 없으면 빈칸. */
+    static String stars(int f) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < Math.min(Math.max(f, 0), 3); i++) b.append('★');
+        return b.toString();
+    }
+
+    /** 위젯 왼쪽 위에 보이는 글: 장면 이름, 별표, 고를 수 있다는 표시. */
+    private static String label(JSONObject o) {
+        String st = stars(o.optInt("f", 0));
+        return o.optString("s", "생존영어") + (st.isEmpty() ? "" : " " + st) + " ▾";
+    }
+
+    /** 장면별 별 개수 (그 장면 항목 중 가장 큰 값). */
+    static Map<String, Integer> sceneStars(Context ctx) {
+        Map<String, Integer> out = new ArrayMap<>();
+        for (String file : new String[]{"cards.json", "picks.json"}) {
+            JSONArray a = load(ctx, file);
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                String s = sceneOf(o);
+                Integer old = out.get(s);
+                int f = o.optInt("f", 0);
+                if (old == null || f > old) out.put(s, f);
+            }
+        }
+        return out;
+    }
+
+    /** 나올 순서: 무작위로 섞되 별이 많은(자주 마주치는) 것이 먼저 나오게 한다. */
+    private static List<Integer> ordered(final JSONArray a, List<Integer> pool, long seed) {
+        List<Integer> out = new ArrayList<>();
+        for (int k : shuffled(pool.size(), seed)) out.add(pool.get(k));
+        Collections.sort(out, (x, y) -> Integer.compare(freq(a, y), freq(a, x)));
+        return out;
+    }
+
+    private static int freq(JSONArray a, int i) {
+        JSONObject o = a.optJSONObject(i);
+        return o == null ? 0 : o.optInt("f", 0);
+    }
+
     private static List<Integer> shuffled(int n, long seed) {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < n; i++) order.add(i);
@@ -306,9 +350,9 @@ public class CardWidget extends AppWidgetProvider {
             return;
         }
         int at = ((p.getInt("pos", 0) % n) + n) % n;
-        JSONObject c = cs.optJSONObject(pool.get(shuffled(n, seed).get(at)));
+        JSONObject c = cs.optJSONObject(ordered(cs, pool, seed).get(at));
         if (c == null) c = new JSONObject();
-        v.setTextViewText(R.id.scene, c.optString("s", "생존영어") + " ▾");
+        v.setTextViewText(R.id.scene, label(c));
         v.setTextViewText(R.id.count, (at + 1) + " / " + n);
         v.setTextViewText(R.id.situ, c.optString("q"));
         String natural = c.optString("n");
@@ -342,11 +386,11 @@ public class CardWidget extends AppWidgetProvider {
         }
         int ppos = p.getInt("ppos", 0);
         int at = ((ppos % n) + n) % n;
-        JSONObject q = ps.optJSONObject(pool.get(shuffled(n, seed + 1).get(at)));
+        JSONObject q = ps.optJSONObject(ordered(ps, pool, seed + 1).get(at));
         if (q == null) q = new JSONObject();
         JSONArray o = q.optJSONArray("o");
         if (o == null) o = new JSONArray();
-        v.setTextViewText(R.id.scene, q.optString("s", "생존영어") + " ▾");
+        v.setTextViewText(R.id.scene, label(q));
         v.setTextViewText(R.id.count, (at + 1) + " / " + n);
         v.setTextViewText(R.id.situ, q.optString("q"));
         int answered = p.getInt("chosen", -1);

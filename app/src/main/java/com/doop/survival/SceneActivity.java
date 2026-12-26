@@ -13,8 +13,10 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** 위젯에 나올 상황을 고르는 작은 창. 맨 위 "전체"를 고르면 모든 상황이 나온다. */
@@ -26,9 +28,20 @@ public class SceneActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setTitle(R.string.scene_title);
+        // 자주 마주치는 상황(별이 많은 것)부터 보여 준다. names는 저장에 쓰는 이름, labels는 화면에 보이는 글.
+        final Map<String, Integer> star = CardWidget.sceneStars(this);
+        List<String> scenes = CardWidget.scenes(this);
+        Collections.sort(scenes, (x, y) -> Integer.compare(
+                star.get(y) == null ? 0 : star.get(y), star.get(x) == null ? 0 : star.get(x)));
         names = new ArrayList<>();
-        names.add("전체 (모든 상황)");
-        names.addAll(CardWidget.scenes(this));
+        names.add("");
+        names.addAll(scenes);
+        List<String> labels = new ArrayList<>();
+        labels.add("전체 (모든 상황)");
+        for (String sc : scenes) {
+            String st = CardWidget.stars(star.get(sc) == null ? 0 : star.get(sc));
+            labels.add(st.isEmpty() ? sc : sc + "  " + st);
+        }
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -37,7 +50,7 @@ public class SceneActivity extends Activity {
 
         list = new ListView(this);
         list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_multiple_choice, names));
+        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_multiple_choice, labels));
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         Button ok = new Button(this);
