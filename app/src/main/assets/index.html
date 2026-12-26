@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>생존영어 무음 모드</title>
+<title>생존영어</title>
+<meta name="theme-color" content="#17191E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="말을 할 수 없는 자리에서 휴대폰으로 1분 안에 하는 생존영어 연습 페이지. 입국심사, 택시, 카페, 병원, 직장 같은 장면에서 통하는 대답을 고르는 '고르기'와, 한국어 상황을 보고 속으로 영어를 말한 뒤 표현을 확인하는 '카드'가 있다. 상대의 말을 소리로 듣고, 틀린 문제를 다시 풀고, 내가 막힌 표현을 직접 넣을 수 있다. 공항 안내판처럼 검정 띠와 노란 표지로 꾸민 탭 방식 플래시카드, 영어 회화 퀴즈.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,6 +128,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   </section>
   <p class="foot" id="foot">카드에서 '막혔다'로 표시한 표현은 이 휴대폰에 기억해 두었다가 다음에 먼저 나옵니다.</p>
   <p class="foot" id="voice" role="status"></p>
+  <p class="foot" id="stat"></p>
 
 <style>
 .me{margin-top:18px;border-top:1.5px solid var(--line);padding-top:12px;font-size:14px}
@@ -281,15 +286,60 @@ let C=[
 ];
 
 // 앱 안에서는 위젯과 같은 내용(저장소 content 폴더)을 쓴다. 자주 마주치는 상황(별이 많은 것)이 앞에 온다.
-if(window.Android){try{
-  const cs=JSON.parse(Android.cards()),ps=JSON.parse(Android.picks());
+// 내용 원본은 저장소의 content 폴더. 앱 안에서는 앱이 받아 둔 것을, 웹에서는 저장소에서 직접 받아 쓴다.
+// 자주 마주치는 상황(별이 많은 것)이 앞에 온다.
+const WEB=!window.Android&&/^https?:$/.test(location.protocol);
+const BASE='https://raw.githubusercontent.com/Doop2424/dashboard/survival-widget/content/';
+let KNOWN=new Set();
+function applyContent(cs,ps){
+  if(!Array.isArray(cs)||!Array.isArray(ps)||!cs.length||!ps.length)return false;
   const key=x=>String(x.s||'').replace(' · 돌발',''),F={},names=[];
   cs.concat(ps).forEach(x=>{const k=key(x);if(!names.includes(k))names.push(k);F[k]=Math.max(F[k]||0,x.f||0)});
   names.sort((a,b)=>F[b]-F[a]);
   SC=names.map(n=>{const p=n.split(' · ');return [n,p[0],p[1]||p[0],F[n]]});
   P=ps.map(p=>({s:key(p),q:p.q,said:p.said,o:p.o,f:p.f||0,t:String(p.s).includes('돌발')?1:0}));
   C=cs.map(c=>({s:key(c),q:c.q,a:c.a,n:c.n||'',f:c.f||0}));
-}catch(e){}}
+  return true;
+}
+// 녹음이 있는 문장: 상대의 말, 고르기의 통하는 대답, 카드 표현
+function indexKnown(){
+  KNOWN=new Set();
+  P.forEach(p=>{KNOWN.add(p.said);p.o.forEach(o=>{if(o[1])KNOWN.add(o[0])})});
+  C.forEach(c=>{KNOWN.add(c.a);if(c.n)KNOWN.add(c.n)});
+}
+if(window.Android){try{applyContent(JSON.parse(Android.cards()),JSON.parse(Android.picks()))}catch(e){}}
+else if(WEB){try{const c=JSON.parse(localStorage.getItem('sv-content')||'null');if(c)applyContent(c.cards,c.picks)}catch(e){}}
+indexKnown();
+// 녹음 파일 이름은 문장의 MD5 앞 10자리 (앱과 같은 규칙)
+function md5(bytes){
+  const K=[],S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+  const n=bytes.length,len=(((n+8)>>6)+1)<<6,m=new Uint8Array(len);m.set(bytes);m[n]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(len-8,(n<<3)>>>0,true);dv.setUint32(len-4,Math.floor(n/536870912),true);
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  for(let o=0;o<len;o+=64){
+    let A=a0,B=b0,Cc=c0,D=d0;
+    for(let i=0;i<64;i++){
+      let Fv,g;
+      if(i<16){Fv=(B&Cc)|(~B&D);g=i}else if(i<32){Fv=(D&B)|(~D&Cc);g=(5*i+1)%16}else if(i<48){Fv=B^Cc^D;g=(3*i+5)%16}else{Fv=Cc^(B|~D);g=(7*i)%16}
+      Fv=(Fv+A+K[i]+dv.getUint32(o+g*4,true))>>>0;A=D;D=Cc;Cc=B;B=(B+((Fv<<S[i])|(Fv>>>(32-S[i]))))>>>0;
+    }
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+Cc)>>>0;d0=(d0+D)>>>0;
+  }
+  const out=new DataView(new ArrayBuffer(16));[a0,b0,c0,d0].forEach((v,i)=>out.setUint32(i*4,v,true));
+  return Array.from(new Uint8Array(out.buffer)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const clipUrl={},clipWait={};
+function fetchClip(t){
+  if(clipUrl[t])return Promise.resolve(clipUrl[t]);
+  if(!clipWait[t]){
+    const h=md5(new TextEncoder().encode(t)).slice(0,10);
+    clipWait[t]=fetch(BASE+'clips/'+h+'.mp3').then(r=>{if(!r.ok)throw new Error('녹음을 받지 못함');return r.arrayBuffer()})
+      .then(b=>clipUrl[t]=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})))
+      .catch(e=>{delete clipWait[t];throw e});
+  }
+  return clipWait[t];
+}
 const star=f=>f?' '+'★'.repeat(Math.min(f,3)):'';
 const ROUND=5,$=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -319,8 +369,8 @@ let T=null,booted=false;
 // 소리는 미리 녹음한 클립을 먼저 쓰고, 클립이 없는 문장(내 표현)만 Claude 음성이나 기기 음성으로 읽음
 const CLIPS=window.CLIPS||{},urls={};let AU=null;
 const liveVoice=()=>!!T||('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined');
-const canSay=t=>window.Android?!!Android.canSay(t):(!!CLIPS[t]||liveVoice());
-const hasVoice=()=>!!window.Android||Object.keys(CLIPS).length>0||liveVoice();
+const canSay=t=>window.Android?!!Android.canSay(t):WEB&&KNOWN.has(t)?true:(!!CLIPS[t]||liveVoice());
+const hasVoice=()=>!!window.Android||WEB||Object.keys(CLIPS).length>0||liveVoice();
 function playClip(t,msg){
   try{
     if(!urls[t]){const b=atob(CLIPS[t]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);urls[t]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}
@@ -337,6 +387,17 @@ function say(t){
   if(!t)return;
   const n=++sayN,msg=m=>{if(n===sayN)vmsg(m)};
   if(window.Android){msg('');Android.say(t);return}
+  if(WEB&&KNOWN.has(t)){
+    msg('');
+    fetchClip(t).then(u=>{
+      if(n!==sayN)return;
+      if(AU)AU.pause();
+      AU=new Audio(u);
+      const p=AU.play();
+      if(p&&p.catch)p.catch(e=>msg('소리가 나지 않았습니다. 사유: '+((e&&e.name)||'재생 거부')));
+    }).catch(e=>msg('소리가 나지 않았습니다. 사유: '+((e&&e.message)||'녹음을 받지 못함')));
+    return;
+  }
   if(CLIPS[t]){playClip(t,msg);return}
   if(AU)AU.pause();
   if(T){
@@ -391,6 +452,7 @@ function render(){
   const bl=$('blind');bl.hidden=!(st.mode==='pick'&&hasVoice());bl.setAttribute('aria-pressed',!!opt.blind);
   const S=src(),n=st.round.length,stage=$('stage');
   $('foot').textContent=footText();
+  $('stat').textContent='고르기 '+P.length+'문제 · 카드 '+C.length+'장';
   if(st.phase==='empty'){
     $('gate').textContent=st.scene==='my'?'MY LIST':'GATE';$('count').textContent='0 / 0';
     stage.innerHTML=st.mode==='pick'&&st.scene==='my'
@@ -430,6 +492,10 @@ function render(){
       +'</div><div class="two"><button class="y" data-act="knew">말할 수 있었다</button><button class="n" data-act="stuck">막혔다</button></div>';
   }
   stage.innerHTML=h;
+  if(WEB){
+    const want=st.mode==='pick'?[it.said,(it.o.find(x=>x[1])||[''])[0]]:[it.a,it.n];
+    want.forEach(t=>{if(t&&KNOWN.has(t))fetchClip(t).catch(()=>{})});
+  }
 }
 
 function advance(){st.i++;st.pick=-1;st.peek=false;st.unl=false;st.order=shuffle([0,1,2]);st.phase=st.i>=st.round.length?'end':'ask'}
@@ -471,7 +537,7 @@ document.addEventListener('click',e=>{
   if(a==='say'){say(b.dataset.t);return}
   if(a==='mode'){if(st.mode===v)return;st.mode=v;newRound()}
   else if(a==='scene'){st.scene=v;newRound()}
-  else if(a==='again')newRound();
+  else if(a==='again'){if(pending){const p=pending;pending=null;p();return}newRound()}
   else if(a==='blind'){opt.blind=!opt.blind;ls.set('sv-opt',opt);st.peek=false}
   else if(a==='peek')st.peek=true;
   else if(a==='pick'&&st.phase==='ask'){
@@ -507,7 +573,11 @@ document.addEventListener('input',e=>{
 });
 
 const chips=$('chips');
-SC.forEach(s=>{const c=document.createElement('button');c.className='chip';c.dataset.act='scene';c.dataset.v=s[0];c.setAttribute('aria-pressed','false');c.textContent=s[1]+star(s[3]);chips.appendChild(c)});
+function buildChips(){
+  Array.from(chips.querySelectorAll('.chip')).forEach(c=>{if(c.dataset.v!=='all'&&c.dataset.v!=='my')c.remove()});
+  SC.forEach(s=>{const c=document.createElement('button');c.className='chip';c.dataset.act='scene';c.dataset.v=s[0];c.setAttribute('aria-pressed','false');c.textContent=s[1]+star(s[3]);chips.appendChild(c)});
+}
+buildChips();
 renderMy();
 
 const hot=window.claude&&window.claude.hot;
@@ -522,6 +592,24 @@ function start(d){
   booted=true;render();
 }
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+// 웹: 열 때마다 저장소의 최신 내용을 받아 온다. 첫 문제를 풀기 전이면 바로 바꾸고, 풀던 중이면 다음 판부터 쓴다.
+let pending=null;
+if(WEB){
+  const get=n=>fetch(BASE+n,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(n);return r.json()});
+  Promise.all([get('cards.json'),get('picks.json')]).then(([cards,picks])=>{
+    const txt=JSON.stringify({cards:cards,picks:picks});
+    let old=null;try{old=localStorage.getItem('sv-content')}catch(e){}
+    if(txt===old)return;
+    try{localStorage.setItem('sv-content',txt)}catch(e){}
+    pending=()=>{
+      if(!applyContent(cards,picks))return;
+      indexKnown();buildChips();
+      if(st.scene!=='all'&&st.scene!=='my'&&!SC.some(s=>s[0]===st.scene))st.scene='all';
+      newRound();render();
+    };
+    if(st.i===0&&st.phase==='ask'){const p=pending;pending=null;p()}
+  }).catch(()=>{});
+}
 if(window.claude&&typeof window.claude.use==='function')window.claude.use('tts').then(t=>{ttsDone=true;if(t){T=t;render()}}).catch(()=>{ttsDone=true});else ttsDone=true;
 </script>
 </body>
