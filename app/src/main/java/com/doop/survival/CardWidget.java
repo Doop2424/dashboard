@@ -294,6 +294,9 @@ public class CardWidget extends AppWidgetProvider {
     private static void fillCard(Context ctx, RemoteViews v, SharedPreferences p, long seed) {
         v.setOnClickPendingIntent(R.id.btn_show, broadcast(ctx, SHOW, 1));
         v.setOnClickPendingIntent(R.id.c_text, broadcast(ctx, SHOW, 1));
+        // 가운데 넓은 칸: 표현이 가려져 있으면 보여 주고, 보이는 상태면 다음 카드로
+        v.setOnClickPendingIntent(R.id.answers, p.getBoolean("shown", false)
+                ? broadcast(ctx, NEXT_CARD, 7) : broadcast(ctx, SHOW, 1));
         JSONArray cs = load(ctx, "cards.json");
         List<Integer> pool = pool(cs, p);
         int n = pool.size();
@@ -322,7 +325,7 @@ public class CardWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.btn_say, View.VISIBLE);
         } else {
             v.setViewVisibility(R.id.btn_say, View.GONE);
-            v.setTextViewText(R.id.answer, "속으로 영어로 말해 보세요.");
+            v.setTextViewText(R.id.answer, "속으로 영어로 말해 보세요. (여기를 눌러도 표현이 보입니다)");
             v.setTextColor(R.id.answer, ctx.getColor(R.color.muted));
             v.setViewVisibility(R.id.answer2, View.GONE);
             v.setTextViewText(R.id.btn_show, "표현 보기");
@@ -374,6 +377,8 @@ public class CardWidget extends AppWidgetProvider {
                     why = one.optString(2);
                 }
                 v.setViewVisibility(OPTS[d], ok || d == chosen ? View.VISIBLE : View.GONE);
+                // 답을 고른 뒤에는 남아 있는 보기 칸을 눌러도 다음 문제로 넘어간다
+                v.setOnClickPendingIntent(OPTS[d], broadcast(ctx, NEXT_PICK, 2));
                 v.setInt(OPTS[d], "setBackgroundResource", ok ? R.drawable.btn_ok : R.drawable.btn_no);
             }
         }
@@ -381,6 +386,7 @@ public class CardWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.result, View.GONE);
         } else {
             v.setViewVisibility(R.id.result, View.VISIBLE);
+            v.setOnClickPendingIntent(R.id.verdict, broadcast(ctx, NEXT_PICK, 2));
             v.setTextViewText(R.id.verdict, (good ? "통했다 · " : "안 통했다 · ") + why);
             v.setTextColor(R.id.verdict, ctx.getColor(good ? R.color.ok_text : R.color.no_text));
         }
