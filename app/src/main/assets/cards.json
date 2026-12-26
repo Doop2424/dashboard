@@ -1,0 +1,362 @@
+[
+ {
+  "s": "입국심사 · IMMIGRATION",
+  "q": "방문 목적이 관광이라고 말한다",
+  "a": "Sightseeing.",
+  "n": "I'm here for sightseeing."
+ },
+ {
+  "s": "입국심사 · IMMIGRATION",
+  "q": "5일 머문다고 말한다",
+  "a": "Five days.",
+  "n": "I'm staying for five days."
+ },
+ {
+  "s": "입국심사 · IMMIGRATION",
+  "q": "돌아가는 비행기표를 보여준다",
+  "a": "Here. My return ticket.",
+  "n": "Here's my return ticket."
+ },
+ {
+  "s": "택시 · TAXI",
+  "q": "휴대폰 주소를 보여주며 여기로 가 달라고 한다",
+  "a": "This address, please.",
+  "n": "Can you take me to this address?"
+ },
+ {
+  "s": "택시 · TAXI",
+  "q": "얼마나 걸리는지 묻는다",
+  "a": "How long?",
+  "n": "How long does it take?"
+ },
+ {
+  "s": "택시 · TAXI",
+  "q": "여기서 세워 달라고 한다",
+  "a": "Stop here, please.",
+  "n": "You can drop me off here."
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "체크인하겠다고 한다",
+  "a": "Check in, please.",
+  "n": "I'd like to check in."
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "와이파이 비밀번호를 묻는다",
+  "a": "Wi-Fi password?",
+  "n": "What's the Wi-Fi password?"
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "짐을 맡길 수 있는지 묻는다",
+  "a": "Can I leave my bag?",
+  "n": "Can I leave my bags here?"
+ },
+ {
+  "s": "카페 · CAFE",
+  "q": "아이스 아메리카노 한 잔을 주문한다",
+  "a": "One iced americano, please.",
+  "n": "Can I get an iced americano?"
+ },
+ {
+  "s": "카페 · CAFE",
+  "q": "우유를 두유로 바꿔 달라고 한다",
+  "a": "Soy milk, please.",
+  "n": "Can I get that with soy milk?"
+ },
+ {
+  "s": "카페 · CAFE",
+  "q": "화장실이 어디인지 묻는다",
+  "a": "Restroom?",
+  "n": "Where's the restroom?"
+ },
+ {
+  "s": "식당 · RESTAURANT",
+  "q": "뭐가 맛있는지 추천을 부탁한다",
+  "a": "What's good here?",
+  "n": "What do you recommend?"
+ },
+ {
+  "s": "식당 · RESTAURANT",
+  "q": "메뉴를 가리키며 이걸로 달라고 한다",
+  "a": "This one, please.",
+  "n": "I'll have this one."
+ },
+ {
+  "s": "식당 · RESTAURANT",
+  "q": "따로 계산하겠다고 한다",
+  "a": "Separate checks, please.",
+  "n": "Can we get separate checks?"
+ },
+ {
+  "s": "마트 · STORE",
+  "q": "이게 얼마인지 묻는다",
+  "a": "How much?",
+  "n": "How much is this?"
+ },
+ {
+  "s": "마트 · STORE",
+  "q": "산 물건을 환불하고 싶다고 한다",
+  "a": "Refund, please.",
+  "n": "I'd like to return this."
+ },
+ {
+  "s": "마트 · STORE",
+  "q": "더 큰 사이즈가 있는지 묻는다",
+  "a": "Bigger size?",
+  "n": "Do you have this in a bigger size?"
+ },
+ {
+  "s": "길 찾기 · STREET",
+  "q": "걸어서 갈 수 있는지 묻는다",
+  "a": "Can I walk?",
+  "n": "Can I walk there?"
+ },
+ {
+  "s": "길 찾기 · STREET",
+  "q": "지도에서 짚어 달라고 한다",
+  "a": "Show me on the map, please.",
+  "n": "Could you show me on the map?"
+ },
+ {
+  "s": "길 찾기 · STREET",
+  "q": "한 번 더 말해 달라고 한다",
+  "a": "Sorry, one more time?",
+  "n": "Could you say that again?"
+ },
+ {
+  "s": "약국 · PHARMACY",
+  "q": "기침약을 달라고 한다",
+  "a": "Cough medicine, please.",
+  "n": "Do you have anything for a cough?"
+ },
+ {
+  "s": "약국 · PHARMACY",
+  "q": "하루에 몇 번 먹는지 묻는다",
+  "a": "How many times a day?",
+  "n": "How often should I take it?"
+ },
+ {
+  "s": "약국 · PHARMACY",
+  "q": "배가 아프다고 말한다",
+  "a": "My stomach hurts.",
+  "n": "I have a stomachache."
+ },
+ {
+  "s": "문제 상황 · TROUBLE",
+  "q": "지갑을 잃어버렸다고 말한다",
+  "a": "I lost my wallet.",
+  "n": ""
+ },
+ {
+  "s": "문제 상황 · TROUBLE",
+  "q": "예약했는데 기록이 없다고 한다. 예약 확인서를 보여준다",
+  "a": "I have a reservation. Here.",
+  "n": "I booked it. Here's my confirmation."
+ },
+ {
+  "s": "문제 상황 · TROUBLE",
+  "q": "도와 달라고 한다",
+  "a": "Can you help me?",
+  "n": "Excuse me, could you help me?"
+ },
+ {
+  "s": "잡담 · SMALL TALK",
+  "q": "어디서 왔냐는 말에 한국이라고 답한다",
+  "a": "I'm from Korea.",
+  "n": ""
+ },
+ {
+  "s": "잡담 · SMALL TALK",
+  "q": "여기는 처음이라고 말한다",
+  "a": "First time here.",
+  "n": "It's my first time here."
+ },
+ {
+  "s": "잡담 · SMALL TALK",
+  "q": "헤어지며 이야기 즐거웠다고 한다",
+  "a": "Nice talking to you.",
+  "n": "It was nice talking to you."
+ },
+ {
+  "s": "공항·환승 · AIRPORT",
+  "q": "창가 자리로 달라고 한다",
+  "a": "Window seat, please.",
+  "n": "Can I get a window seat?"
+ },
+ {
+  "s": "공항·환승 · AIRPORT",
+  "q": "갈아타는 비행기는 어디로 가야 하는지 묻는다",
+  "a": "Transfer? Which way?",
+  "n": "Where do I go for my connecting flight?"
+ },
+ {
+  "s": "공항·환승 · AIRPORT",
+  "q": "비행기를 놓쳤다고 말한다",
+  "a": "I missed my flight.",
+  "n": "I missed my flight. What can I do?"
+ },
+ {
+  "s": "버스·지하철 · TRANSIT",
+  "q": "표를 어디서 사는지 묻는다",
+  "a": "Ticket? Where?",
+  "n": "Where can I buy a ticket?"
+ },
+ {
+  "s": "버스·지하철 · TRANSIT",
+  "q": "어디서 내려야 하는지 묻는다",
+  "a": "Where do I get off?",
+  "n": ""
+ },
+ {
+  "s": "버스·지하철 · TRANSIT",
+  "q": "이 열차가 공항으로 가는지 확인한다",
+  "a": "To the airport?",
+  "n": "Does this train go to the airport?"
+ },
+ {
+  "s": "옷가게 · SHOPPING",
+  "q": "다른 색이 있는지 묻는다",
+  "a": "Other colors?",
+  "n": "Do you have this in another color?"
+ },
+ {
+  "s": "옷가게 · SHOPPING",
+  "q": "입어 보니 너무 작다고 말한다",
+  "a": "Too small.",
+  "n": "It's a little small for me."
+ },
+ {
+  "s": "옷가게 · SHOPPING",
+  "q": "이 옷이 할인 중인지 묻는다",
+  "a": "On sale?",
+  "n": "Is this on sale?"
+ },
+ {
+  "s": "관광지 · TICKETS",
+  "q": "몇 시에 문을 닫는지 묻는다",
+  "a": "What time do you close?",
+  "n": ""
+ },
+ {
+  "s": "관광지 · TICKETS",
+  "q": "입구가 어디인지 묻는다",
+  "a": "Entrance?",
+  "n": "Where's the entrance?"
+ },
+ {
+  "s": "관광지 · TICKETS",
+  "q": "여기서 사진을 찍어도 되는지 묻는다",
+  "a": "Photo okay?",
+  "n": "Can I take photos here?"
+ },
+ {
+  "s": "전화 예약 · PHONE",
+  "q": "예약을 바꾸고 싶다고 말한다",
+  "a": "Change my reservation, please.",
+  "n": "I'd like to change my reservation."
+ },
+ {
+  "s": "전화 예약 · PHONE",
+  "q": "그 내용을 문자로 보내 달라고 한다",
+  "a": "Text me, please.",
+  "n": "Could you text that to me?"
+ },
+ {
+  "s": "전화 예약 · PHONE",
+  "q": "소리가 끊겨서 잘 안 들린다고 말한다",
+  "a": "Sorry, I can't hear you.",
+  "n": "Sorry, you're breaking up."
+ },
+ {
+  "s": "환전·ATM · MONEY",
+  "q": "돈을 환전하고 싶다고 말한다",
+  "a": "Exchange, please.",
+  "n": "I'd like to exchange some money."
+ },
+ {
+  "s": "환전·ATM · MONEY",
+  "q": "수수료가 있는지 묻는다",
+  "a": "Any fee?",
+  "n": "Is there a fee?"
+ },
+ {
+  "s": "환전·ATM · MONEY",
+  "q": "현금만 받는지 묻는다",
+  "a": "Cash only?",
+  "n": "Is it cash only?"
+ },
+ {
+  "s": "병원 · CLINIC",
+  "q": "열이 난다고 말한다",
+  "a": "I have a fever.",
+  "n": ""
+ },
+ {
+  "s": "병원 · CLINIC",
+  "q": "아픈 곳을 가리키며 여기가 아프다고 말한다",
+  "a": "It hurts here.",
+  "n": ""
+ },
+ {
+  "s": "병원 · CLINIC",
+  "q": "얼마나 기다려야 하는지 묻는다",
+  "a": "How long?",
+  "n": "How long is the wait?"
+ },
+ {
+  "s": "집·이웃 · HOME",
+  "q": "열쇠를 안에 두고 나와 못 들어간다고 말한다",
+  "a": "I'm locked out.",
+  "n": "I locked myself out."
+ },
+ {
+  "s": "집·이웃 · HOME",
+  "q": "택배를 문 앞에 두고 가 달라고 한다",
+  "a": "Leave it at the door, please.",
+  "n": "You can leave it at the door."
+ },
+ {
+  "s": "집·이웃 · HOME",
+  "q": "윗집에 조금만 조용히 해 달라고 부탁한다",
+  "a": "Too loud. Please.",
+  "n": "Could you keep it down a little?"
+ },
+ {
+  "s": "직장 · WORK",
+  "q": "동료에게 잠깐 시간 있는지 묻는다",
+  "a": "Got a minute?",
+  "n": "Do you have a minute?"
+ },
+ {
+  "s": "직장 · WORK",
+  "q": "설명을 못 알아들었다고 말한다",
+  "a": "Sorry, I didn't get that.",
+  "n": "Could you explain that again?"
+ },
+ {
+  "s": "직장 · WORK",
+  "q": "내일까지 끝내겠다고 말한다",
+  "a": "By tomorrow.",
+  "n": "I'll get it done by tomorrow."
+ },
+ {
+  "s": "긴급 상황 · EMERGENCY",
+  "q": "경찰을 불러 달라고 한다",
+  "a": "Call the police, please.",
+  "n": ""
+ },
+ {
+  "s": "긴급 상황 · EMERGENCY",
+  "q": "다쳤다고 말한다",
+  "a": "I'm hurt.",
+  "n": "I'm injured."
+ },
+ {
+  "s": "긴급 상황 · EMERGENCY",
+  "q": "한국 대사관에 연락해야 한다고 말한다",
+  "a": "Korean embassy, please.",
+  "n": "I need to contact the Korean embassy."
+ }
+]

@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.doop.survival'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.doop.survival'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // 빌드할 때마다 서명이 같아야 덮어쓰기 설치가 됩니다. 개인용 앱이라 키를 저장소에 둡니다.
+    signingConfigs {
+        shared {
+            storeFile file('../keystore/survival.jks')
+            storePassword 'survival'
+            keyAlias 'survival'
+            keyPassword 'survival'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.shared }
+        release {
+            signingConfig signingConfigs.shared
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
