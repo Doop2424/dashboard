@@ -10,6 +10,9 @@ import android.content.SharedPreferences;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
+import android.os.Build;
+import android.util.ArrayMap;
+import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -35,14 +38,17 @@ import java.util.Random;
  * 고르기: 상대가 한 말을 보고 통하는 대답 고르기 → 결과와 이유 → 다음
  * 카드: 상황 한 줄 → 표현 보기 → 다음
  * 듣기: 앱에 들어 있는 녹음을 재생. 고르기에서 "가리기"를 켜면 상대의 말을 글자 없이 소리로만 듣는다.
+ * 크기: 2x1, 4x1, 2x2는 카드만, 4x2는 지금 방식, 4x3 이상은 큰 글씨와 아래 메뉴.
  * 날짜가 바뀌면 두 방식 모두 다음 문제로 넘어간다.
  */
 public class CardWidget extends AppWidgetProvider {
     static final String SHOW = "com.doop.survival.SHOW";
-    static final String NEXT = "com.doop.survival.NEXT";
+    static final String NEXT_CARD = "com.doop.survival.NEXTC";
+    static final String NEXT_PICK = "com.doop.survival.NEXTP";
     static final String MODE = "com.doop.survival.MODE";
     static final String PICK = "com.doop.survival.PICK";
-    static final String SAY = "com.doop.survival.SAY";
+    static final String SAY_CARD = "com.doop.survival.SAYC";
+    static final String SAY_PICK = "com.doop.survival.SAYP";
     static final String BLIND = "com.doop.survival.BLIND";
     private static MediaPlayer player;
     private static PendingResult playing;
@@ -64,9 +70,9 @@ public class CardWidget extends AppWidgetProvider {
         }
         SharedPreferences p = prefs(ctx);
         boolean pick = isPick(p);
-        if (SAY.equals(action)) {
+        if (SAY_CARD.equals(action) || SAY_PICK.equals(action)) {
             // 소리가 끝날 때까지 수신기를 살려 둔다. 화면은 바뀌지 않는다.
-            play(ctx, currentText(ctx, p, pick), goAsync());
+            play(ctx, currentText(ctx, p, SAY_PICK.equals(action)), goAsync());
             return;
         }
         SharedPreferences.Editor e = p.edit();
@@ -76,9 +82,10 @@ public class CardWidget extends AppWidgetProvider {
             e.putString("mode", pick ? "card" : "pick");
         } else if (SHOW.equals(action)) {
             e.putBoolean("shown", !p.getBoolean("shown", false));
-        } else if (NEXT.equals(action)) {
-            if (pick) e.putInt("ppos", p.getInt("ppos", 0) + 1).putInt("chosen", -1);
-            else e.putInt("pos", p.getInt("pos", 0) + 1).putBoolean("shown", false);
+        } else if (NEXT_PICK.equals(action)) {
+            e.putInt("ppos", p.getInt("ppos", 0) + 1).putInt("chosen", -1);
+        } else if (NEXT_CARD.equals(action)) {
+            e.putInt("pos", p.getInt("pos", 0) + 1).putBoolean("shown", false);
         } else if (action.startsWith(PICK)) {
             if (p.getInt("chosen", -1) < 0) {
                 try {
@@ -208,15 +215,31 @@ public class CardWidget extends AppWidgetProvider {
         }
 
         boolean pick = isPick(p);
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), pick ? R.layout.widget_pick : R.layout.widget_card);
+        RemoteViews medium = make(ctx, p, seed, pick ? R.layout.widget_pick : R.layout.widget_card, pick);
+        if (Build.VERSION.SDK_INT < 31) return medium;
+        // 위젯 크기에 맞는 화면을 런처가 고른다 (가로 x 세로, dp). 작은 크기는 카드만 보여 준다.
+        Map<SizeF, RemoteViews> bySize = new ArrayMap<>();
+        bySize.put(new SizeF(100f, 40f), make(ctx, p, seed, R.layout.widget_tiny, false));
+        bySize.put(new SizeF(230f, 40f), make(ctx, p, seed, R.layout.widget_strip, false));
+        bySize.put(new SizeF(100f, 100f), make(ctx, p, seed, R.layout.widget_small, false));
+        bySize.put(new SizeF(230f, 100f), medium);
+        bySize.put(new SizeF(230f, 215f),
+                make(ctx, p, seed, pick ? R.layout.widget_pick_large : R.layout.widget_card_large, pick));
+        return new RemoteViews(bySize);
+    }
+
+    /** 한 가지 크기의 화면을 만든다. 화면에 없는 버튼에 건 동작은 무시된다. */
+    private static RemoteViews make(Context ctx, SharedPreferences p, long seed, int layout, boolean pick) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
         Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent openApp = PendingIntent.getActivity(ctx, 3, open, FLAGS);
         v.setOnClickPendingIntent(R.id.tag, openApp);
         v.setOnClickPendingIntent(R.id.scene, openApp);
         v.setOnClickPendingIntent(R.id.situ, openApp);
+        v.setOnClickPendingIntent(R.id.btn_open, openApp);
         v.setOnClickPendingIntent(R.id.mode, broadcast(ctx, MODE, 4));
-        v.setOnClickPendingIntent(R.id.btn_next, broadcast(ctx, NEXT, 2));
-        v.setOnClickPendingIntent(R.id.btn_say, broadcast(ctx, SAY, 5));
+        v.setOnClickPendingIntent(R.id.btn_next, broadcast(ctx, pick ? NEXT_PICK : NEXT_CARD, pick ? 2 : 7));
+        v.setOnClickPendingIntent(R.id.btn_say, broadcast(ctx, pick ? SAY_PICK : SAY_CARD, pick ? 5 : 8));
         if (pick) fillPick(ctx, v, p, seed);
         else fillCard(ctx, v, p, seed);
         return v;
@@ -224,10 +247,12 @@ public class CardWidget extends AppWidgetProvider {
 
     private static void fillCard(Context ctx, RemoteViews v, SharedPreferences p, long seed) {
         v.setOnClickPendingIntent(R.id.btn_show, broadcast(ctx, SHOW, 1));
+        v.setOnClickPendingIntent(R.id.c_text, broadcast(ctx, SHOW, 1));
         JSONArray cs = load(ctx, "cards.json");
         int n = cs.length();
         if (n == 0) {
             v.setTextViewText(R.id.situ, "카드를 불러오지 못했습니다. 앱을 다시 설치해 주세요.");
+            v.setTextViewText(R.id.c_text, "카드를 불러오지 못했습니다.");
             return;
         }
         int at = ((p.getInt("pos", 0) % n) + n) % n;
@@ -237,7 +262,11 @@ public class CardWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.count, (at + 1) + " / " + n);
         v.setTextViewText(R.id.situ, c.optString("q"));
         String natural = c.optString("n");
-        if (p.getBoolean("shown", false)) {
+        boolean shown = p.getBoolean("shown", false);
+        // 작은 크기에서는 글 한 칸에 상황과 표현을 번갈아 보여 준다
+        v.setTextViewText(R.id.c_text, shown ? c.optString("a") : c.optString("q"));
+        v.setTextColor(R.id.c_text, ctx.getColor(shown ? R.color.sign : R.color.ink));
+        if (shown) {
             v.setTextViewText(R.id.answer, c.optString("a"));
             v.setTextColor(R.id.answer, ctx.getColor(R.color.sign));
             v.setTextViewText(R.id.answer2, natural);
