@@ -383,7 +383,7 @@ let prog=loadProg();
 const saveProg=()=>ls.set('sv-prog',prog);
 // 상황 그림 (2컷 세로 시트). 저장소의 art.json을 읽어 쓴다: {상황 이름: [파일, 너비, 높이]}
 let ART={};
-const artHtml=sc=>{sc=String(sc).split(' · ')[0];const a=ART[sc];return a?'<div class="art" role="img" aria-label="'+esc(sc)+' 그림" style="aspect-ratio:'+a[1]+'/'+a[2]+';background-image:url('+BASE+'art/'+a[0]+')"></div>':''};
+const artHtml=sc=>{sc=String(sc).split(' · ')[0];const a=ART[sc];return a?'<div class="art" role="img" aria-label="'+esc(sc)+' 그림" style="aspect-ratio:'+a[1]+'/'+a[2]+';background-image:url('+BASE+'art/'+a[0]+(a[3]?'?v='+a[3]:'')+')"></div>':''};
 // 진동: 맞히면 가볍게 톡톡, 틀리면 묵직하게 두 번. 앱에서는 기기 진동을, 웹에서는 브라우저 진동을 쓴다.
 // 정답 진동은 아래 중에서 고른다 (앱의 Haptic.java와 순서가 같아야 한다)
 const HAP=[['톡톡 (기본)',[18,55,30]],['세게 톡톡',[35,60,45]],['살짝 한 번',[15]],['톡톡톡 점점 세게',[15,45,20,45,30]],['부드럽게 길게',[80]],['빠르게 또르르',[10,28,10,28,10,28,18]],['진동 없음',[]]];

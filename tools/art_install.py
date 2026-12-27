@@ -6,6 +6,7 @@ m={}
 for k,n in NAMES.items():
     if os.path.exists(k+'.png'):
         im=Image.open(k+'.png').convert('RGB'); im.quantize(128,dither=Image.Dither.NONE).save(W+'art/'+k+'.png')
-        m[n]=[k+'.png',im.width,im.height//2]
+        import hashlib
+        m[n]=[k+'.png',im.width,im.height//2,hashlib.md5(open(W+'art/'+k+'.png','rb').read()).hexdigest()[:6]]
 json.dump(m,open(W+'art.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 print(len(m),'장',[n for n in NAMES.values() if n not in m])
