@@ -65,6 +65,11 @@ public class MainActivity extends Activity {
         }
 
         @android.webkit.JavascriptInterface
+        public void haptic(int right) {
+            Haptic.play(app, right == 1);
+        }
+
+        @android.webkit.JavascriptInterface
         public void say(String text) {
             if (text != null) CardWidget.speak(app, text);
         }

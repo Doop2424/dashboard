@@ -104,6 +104,7 @@ public class CardWidget extends AppWidgetProvider {
             if (it != null && p.getBoolean("shown", false)) {
                 boolean right = KNEW.equals(action);
                 grade(p, "c", it.key, right);
+                Haptic.play(ctx, right);
                 if (right) p.edit().putInt("setok_c", p.getInt("setok_c", 0) + 1).apply();
                 step(p, false);
             }
@@ -116,6 +117,7 @@ public class CardWidget extends AppWidgetProvider {
                 p.edit().putBoolean("shown", true).apply();
             } else {
                 grade(p, "c", it.key, true);
+                Haptic.play(ctx, true);
                 p.edit().putInt("setok_c", p.getInt("setok_c", 0) + 1).apply();
                 step(p, false);
             }
@@ -397,6 +399,7 @@ public class CardWidget extends AppWidgetProvider {
         JSONArray one = o.optJSONArray(optionOrder(p, it.key).get(d));
         boolean right = one != null && one.optInt(1) == 1;
         grade(p, "p", it.key, right);
+        Haptic.play(ctx, right);
         SharedPreferences.Editor e = p.edit().putInt("chosen", d);
         if (right) e.putInt("setok_p", p.getInt("setok_p", 0) + 1);
         e.apply();
