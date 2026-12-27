@@ -376,6 +376,8 @@ const saveProg=()=>ls.set('sv-prog',prog);
 // 상황 그림 (2컷 세로 시트). 저장소의 art.json을 읽어 쓴다: {상황 이름: [파일, 너비, 높이]}
 let ART={};
 const artHtml=sc=>{sc=String(sc).split(' · ')[0];const a=ART[sc];return a?'<div class="art" role="img" aria-label="'+esc(sc)+' 그림" style="aspect-ratio:'+a[1]+'/'+a[2]+';background-image:url('+BASE+'art/'+a[0]+')"></div>':''};
+// 진동: 맞히면 가볍게 톡톡, 틀리면 묵직하게 두 번. 앱에서는 기기 진동을, 웹에서는 브라우저 진동을 쓴다.
+function buzz(ok){try{if(window.Android&&Android.haptic)Android.haptic(ok?1:0);else if(navigator.vibrate)navigator.vibrate(ok?[18,55,30]:[110,80,110])}catch(e){}}
 const hash32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 // 오늘 이 모드에서 끝낸 세트 수
 const doneToday=B=>B.done.d===today()?B.done.n:0;
@@ -631,7 +633,7 @@ document.addEventListener('click',e=>{
     const p=P[st.round[st.i]],k=pk(p),was=unlocked(p.s),right=!!p.o[+v][1],rv=prog.pick.rev[k];
     st.pick=+v;st.phase='done';
     if(right)st.score++;
-    const g=grade('pick',k,right);
+    const g=grade('pick',k,right);buzz(right);
     st.was=g==='retry'?(right?'다시 맞혔습니다. 내일 한 번 더 나옵니다.':'2세트 뒤에 한 번 더 나옵니다.'):right?(rv?(prog.pick.rev[k]?'복습 통과. '+STEPS[prog.pick.rev[k].s]+'일 뒤 한 번 더 나옵니다.':'복습을 모두 마쳤습니다.'):''):'2세트 뒤에 한 번 더, 내일도 다시 나옵니다.';
     st.unl=!p.t&&!was&&unlocked(p.s)&&P.some(x=>x.t&&x.s===p.s);
   }
@@ -640,7 +642,7 @@ document.addEventListener('click',e=>{
   else if(a==='knew'||a==='stuck'){
     const q=cards()[st.round[st.i]].q;
     if(a==='knew')st.score++;
-    grade('card',q,a==='knew');advance();
+    grade('card',q,a==='knew');buzz(a==='knew');advance();
   }
   else if(a==='myadd')addMine();
   else if(a==='mydel'){
