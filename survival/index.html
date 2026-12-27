@@ -68,6 +68,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="modes" role="group" aria-label="연습 방식">
     <button class="mode" id="m-pick" data-act="mode" data-v="pick" aria-pressed="true"><b>고르기</b><span>통하는 대답 고르기 · 탭만</span></button>
     <button class="mode" id="m-card" data-act="mode" data-v="card" aria-pressed="false"><b>카드</b><span>속으로 말하고 확인 · 눈으로만</span></button>
+    <button class="mode" id="m-speak" data-act="mode" data-v="speak" aria-pressed="false"><b>말하기</b><span>소리 내어 말하면 판정 · 마이크</span></button>
+    <button class="mode" id="m-talk" data-act="mode" data-v="talk" aria-pressed="false"><b>대화</b><span>3~4번 주고받는 이어지는 대화</span></button>
   </div>
   <div class="chips" id="chips" role="group" aria-label="장면 고르기">
     <button class="chip" data-act="scene" data-v="all" aria-pressed="true">전체</button>
@@ -116,6 +118,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .link{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;min-height:34px}
 .ans .say{margin-top:6px}
+.log{margin:0 0 12px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;font-size:13.5px;color:var(--muted);display:grid;gap:3px}
+.log p{margin:0}.log b{display:inline-block;min-width:2.6em;font-weight:700;color:var(--ink)}
+.heard{margin:10px 0 0;font-size:14px}
 .pill.tw{background:var(--sign);color:var(--sign-ink)}
 .note{margin:10px 0 0;font-size:13.5px;font-weight:700}
 </style>
@@ -302,7 +307,8 @@ let C=[
 const WEB=!window.Android&&/^https?:$/.test(location.protocol);
 const BASE='https://raw.githubusercontent.com/Doop2424/dashboard/survival-widget/content/';
 let KNOWN=new Set();
-function applyContent(cs,ps){
+let TK=[];
+function applyContent(cs,ps,ts){
   if(!Array.isArray(cs)||!Array.isArray(ps)||!cs.length||!ps.length)return false;
   const key=x=>String(x.s||'').replace(' · 돌발',''),F={},names=[];
   cs.concat(ps).forEach(x=>{const k=key(x);if(!names.includes(k))names.push(k);F[k]=Math.max(F[k]||0,x.f||0)});
@@ -310,6 +316,9 @@ function applyContent(cs,ps){
   SC=names.map(n=>{const p=n.split(' · ');return [n,p[0],p[1]||p[0],F[n]]});
   P=ps.map(p=>({s:key(p),q:p.q,said:p.said,o:p.o,f:p.f||0,t:String(p.s).includes('돌발')?1:0}));
   C=cs.map(c=>({s:key(c),q:c.q,a:c.a,n:c.n||'',f:c.f||0}));
+  // 이어지는 대화: 주고받는 말이 하나라도 형식에 안 맞으면 그 대화는 뺀다
+  const okTurn=x=>x&&typeof x.said==='string'&&x.said&&Array.isArray(x.o)&&x.o.length===3&&x.o.every(o=>Array.isArray(o)&&o[0])&&x.o.filter(o=>o[1]===1).length===1;
+  TK=(Array.isArray(ts)?ts:[]).filter(t=>t&&t.q&&Array.isArray(t.turns)&&t.turns.length&&t.turns.every(okTurn)).map(t=>({s:key(t),q:t.q,f:t.f||0,turns:t.turns}));
   return true;
 }
 // 녹음이 있는 문장: 상대의 말, 고르기의 통하는 대답, 카드 표현
@@ -317,9 +326,10 @@ function indexKnown(){
   KNOWN=new Set();
   P.forEach(p=>{KNOWN.add(p.said);p.o.forEach(o=>{if(o[1])KNOWN.add(o[0])})});
   C.forEach(c=>{KNOWN.add(c.a);if(c.n)KNOWN.add(c.n)});
+  TK.forEach(t=>t.turns.forEach(p=>{KNOWN.add(p.said);p.o.forEach(o=>{if(o[1])KNOWN.add(o[0])})}));
 }
-if(window.Android){try{applyContent(JSON.parse(Android.cards()),JSON.parse(Android.picks()))}catch(e){}}
-else if(WEB){try{const c=JSON.parse(localStorage.getItem('sv-content')||'null');if(c)applyContent(c.cards,c.picks)}catch(e){}}
+if(window.Android){try{applyContent(JSON.parse(Android.cards()),JSON.parse(Android.picks()),Android.talks?JSON.parse(Android.talks()):[])}catch(e){}}
+else if(WEB){try{const c=JSON.parse(localStorage.getItem('sv-content')||'null');if(c)applyContent(c.cards,c.picks,c.talks)}catch(e){}}
 indexKnown();
 // 녹음 파일 이름은 문장의 MD5 앞 10자리 (앱과 같은 규칙)
 function md5(bytes){
@@ -374,7 +384,7 @@ function loadProg(){
     strs(ls.get('sv-miss',[])).forEach(k=>{p.pick.rev[k]={d:today(),s:0};p.pick.pass=p.pick.pass.filter(x=>x!==k)});
     strs(ls.get('sv-stuck',[])).forEach(k=>{p.card.rev[k]={d:today(),s:0}});
   }
-  ['pick','card'].forEach(m=>{p[m]=obj(p[m]);p[m].pass=strs(p[m].pass);p[m].rev=obj(p[m].rev);p[m].again=obj(p[m].again);p[m].done=Object.assign({d:0,n:0},obj(p[m].done))});
+  ['pick','card','speak','talk'].forEach(m=>{p[m]=obj(p[m]);p[m].pass=strs(p[m].pass);p[m].rev=obj(p[m].rev);p[m].again=obj(p[m].again);p[m].done=Object.assign({d:0,n:0},obj(p[m].done))});
   p.seed=p.seed||Math.floor(Math.random()*1e9);
   p.sets=Object.assign({d:0,n:0},obj(p.sets));p.streak=Object.assign({d:0,n:0},obj(p.streak));
   return p;
@@ -478,10 +488,70 @@ function say(t){
 const ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const sayBtn=(t,label)=>canSay(t)?'<button class="say" data-act="say" data-t="'+esc(t)+'">'+ICON+(label||'듣기')+'</button>':'';
 
+// 마이크로 듣기: 웹은 브라우저의 음성 인식, 앱은 폰의 음성 인식 창을 쓴다. 들린 말 후보 여러 개가 온다.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canListen=()=>window.Android?typeof Android.listen==='function':!!SR;
+const rightOf=x=>(x.o.find(o=>o[1])||[''])[0];
+const NUMW={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','11':'eleven','12':'twelve','15':'fifteen','18':'eighteen','20':'twenty','30':'thirty','42':'forty two','50':'fifty','im':'i am','its':'it is','thats':'that is','whats':'what is','dont':'do not','cant':'can not'};
+const words=t=>String(t).toLowerCase().replace(/[’`]/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/'d\b/g,' would').replace(/'s\b/g,' is')
+  .replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>NUMW[w]||w).join(' ').split(' ').filter(Boolean);
+const FILLER=new Set(['please','the','a','an','um','uh','oh','well','okay','ok']);
+// 들린 말이 목표 문장의 낱말을 얼마나 담고 있는지 (0~1). 짧은 문장은 전부, 긴 문장은 70% 이상이면 통한 것으로 본다.
+function hitRate(heard,target){
+  const h=new Set(words(heard));let t=words(target).filter(w=>!FILLER.has(w));
+  if(!t.length)t=words(target);
+  if(!t.length)return 0;
+  return t.filter(w=>h.has(w)).length/t.length;
+}
+const passes=(heard,target)=>{const n=words(target).filter(w=>!FILLER.has(w)).length||words(target).length;return hitRate(heard,target)>=(n<=2?1:0.7)};
+let heardCb=null;
+window.onHeard=(alts,err)=>{st.listen=false;const cb=heardCb;heardCb=null;if(cb)cb((Array.isArray(alts)?alts:[]).filter(x=>typeof x==='string'&&x.trim()),err||'')};
+function listen(cb){
+  if(st.listen)return;
+  heardCb=cb;st.listen=true;st.hmsg='';
+  try{if(AU)AU.pause()}catch(e){}
+  if(window.Android){try{Android.listen()}catch(e){window.onHeard([],'마이크를 열지 못했습니다')}return}
+  try{
+    const r=new SR();let got=false;r.lang='en-US';r.maxAlternatives=3;r.interimResults=false;
+    r.onresult=e=>{got=true;const a=[],res=e.results[0];for(let i=0;i<res.length;i++)a.push(res[i].transcript);window.onHeard(a)};
+    r.onerror=e=>{got=true;window.onHeard([],{'not-allowed':'마이크 권한이 꺼져 있습니다. 브라우저 주소창의 자물쇠에서 마이크를 허용해 주세요','service-not-allowed':'이 브라우저에서는 음성 인식이 막혀 있습니다','no-speech':'소리가 들리지 않았습니다','audio-capture':'마이크를 찾지 못했습니다','network':'음성 인식에는 인터넷 연결이 필요합니다'}[e.error]||('음성 인식 오류 ('+e.error+')'))};
+    r.onend=()=>{if(!got)window.onHeard([],'소리가 들리지 않았습니다')};
+    r.start();
+  }catch(e){window.onHeard([],'마이크를 열지 못했습니다')}
+}
+const heardHtml=()=>st.hmsg?'<p class="heard" role="status">'+esc(st.hmsg)+'</p>':'';
+// 말하기: 들린 말 후보 가운데 하나라도 표현과 맞으면 통한 것
+function heardSpeak(alts,err){
+  const it=cards()[st.round[st.i]];
+  if(!it||st.mode!=='speak'||st.phase!=='ask'){render();return}
+  const targets=[fill(it.a)].concat(it.n?[fill(it.n)]:[]);
+  const hit=alts.find(a=>targets.some(t=>passes(a,t)));
+  if(hit){st.heard=hit;st.hmsg='';st.score++;grade('speak',it.q,true);buzz(true);st.phase='spoke'}
+  else if(alts.length){st.heard=alts[0];st.hmsg='들린 말: "'+alts[0]+'". 표현과 달라 통하지 않았습니다. 다시 말하거나 표현을 확인해 보세요.'}
+  else{st.hmsg=(err||'소리가 들리지 않았습니다')+'. 다시 눌러 말해 보세요.'}
+  render();
+}
+// 대화: 들린 말과 가장 잘 맞는 보기를 고른 것으로 처리한다
+function heardTalk(alts,err){
+  const it=TK[st.round[st.i]];
+  if(!it||st.mode!=='talk'||st.phase!=='ask'){render();return}
+  const tn=it.turns[st.turn];let best=-1,bs=0,ba='';
+  alts.forEach(a=>tn.o.forEach((o,k)=>{const t=fill(o[0]);if(!passes(a,t))return;const sc=hitRate(a,t)+(o[1]?0.001:0)+words(t).length/100;if(sc>bs){bs=sc;best=k;ba=a}}));
+  if(best>=0){st.heard=ba;st.hmsg='';answerTalk(best)}
+  else if(alts.length){st.hmsg='들린 말: "'+alts[0]+'". 보기 중 어느 것과도 맞지 않았습니다. 다시 말하거나 눌러서 골라 주세요.'}
+  else{st.hmsg=(err||'소리가 들리지 않았습니다')+'. 다시 눌러 말해 보세요.'}
+  render();
+}
+function answerTalk(k){
+  const tn=TK[st.round[st.i]].turns[st.turn],right=!!tn.o[k][1];
+  st.pick=k;st.phase='done';if(right)st.tok++;buzz(right);
+}
 // phase: ask → done(고르기 답함) / shown(카드 표현 봄) → end, empty(낼 것이 없음)
-let st={mode:'pick',scene:'all',round:[],i:0,phase:'ask',pick:-1,order:[0,1,2],score:0,peek:false,unl:false,lap:false,was:''};
-const src=()=>st.mode==='pick'?P:cards();
-const keyAt=i=>st.mode==='pick'?pk(P[i]):cards()[i].q;
+// 말하기: ask → spoke(말로 통함) / shown(표현 봄). 대화: 한 대화 안에서 turn 이 올라가며 ask ↔ done 을 되풀이한다
+let st={mode:'pick',scene:'all',round:[],i:0,phase:'ask',pick:-1,order:[0,1,2],score:0,peek:false,unl:false,lap:false,was:'',turn:0,tok:0,heard:'',hmsg:'',listen:false};
+const src=()=>st.mode==='pick'?P:st.mode==='talk'?TK:cards();
+const tkKey=t=>t.s+'|'+t.q;
+const keyAt=i=>st.mode==='pick'?pk(P[i]):st.mode==='talk'?tkKey(TK[i]):cards()[i].q;
 // 지금 고른 방식과 상황에서 나올 수 있는 항목들
 const poolIds=()=>{const S=src();return S.map((_,i)=>i).filter(i=>(st.scene==='all'||S[i].s===st.scene)&&(st.mode!=='pick'||!S[i].t||unlocked(S[i].s)))};
 
@@ -507,8 +577,9 @@ function newRound(){
   fresh.sort((x,y)=>((S[y].f||0)-(S[x].f||0))||(hash32(prog.seed+keyAt(x))-hash32(prog.seed+keyAt(y))));
   // 앞자리 2개: 오늘 틀려서 다시 낼 것 먼저, 그다음 날짜가 된 복습
   const first=retry.concat(due.filter(i=>!retry.includes(i)));
-  st.round=first.slice(0,REVIEWS_FIRST).concat(fresh,first.slice(REVIEWS_FIRST)).slice(0,ROUND);
+  st.round=first.slice(0,REVIEWS_FIRST).concat(fresh,first.slice(REVIEWS_FIRST)).slice(0,st.mode==='talk'?1:ROUND);
   st.i=0;st.score=0;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
+  st.turn=0;st.tok=0;st.heard='';st.hmsg='';st.listen=false;
   st.phase=st.round.length?'ask':'empty';
 }
 
@@ -527,6 +598,8 @@ function starText(){
 function footText(){
   const base=(st.lap?'한 바퀴를 다 돌아 처음부터 다시 냅니다. ':'')+progText()+'.';
   if(st.mode==='card')return base+' 막힌 표현만 다음 날 다시 나옵니다.';
+  if(st.mode==='speak')return base+' 말로 통하면 통과입니다. 막힌 표현은 2세트 뒤와 다음 날 다시 나옵니다.';
+  if(st.mode==='talk')return base+' 대답을 모두 맞혀야 그 대화가 통과됩니다.';
   const tw=P.filter(p=>p.t),open=tw.filter(p=>unlocked(p.s)).length;
   return base+' 틀린 문제는 2세트 뒤와 다음 날 다시 나옵니다. 돌발 상황 '+open+'/'+tw.length+'개 열림.';
 }
@@ -535,22 +608,35 @@ function render(){
   if(!booted)return;
   $('m-pick').setAttribute('aria-pressed',st.mode==='pick');
   $('m-card').setAttribute('aria-pressed',st.mode==='card');
+  $('m-speak').setAttribute('aria-pressed',st.mode==='speak');
+  $('m-talk').setAttribute('aria-pressed',st.mode==='talk');
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===st.scene));
-  const bl=$('blind');bl.hidden=!(st.mode==='pick'&&hasVoice());bl.setAttribute('aria-pressed',!!opt.blind);
+  const bl=$('blind');bl.hidden=!((st.mode==='pick'||st.mode==='talk')&&hasVoice());bl.setAttribute('aria-pressed',!!opt.blind);
   const S=src(),n=st.round.length,stage=$('stage');
   $('foot').textContent=footText();
-  $('stat').textContent='고르기 '+P.length+'문제 · 카드 '+C.length+'장';
+  $('stat').textContent='고르기 '+P.length+'문제 · 카드 '+C.length+'장 · 대화 '+TK.length+'개';
   if(st.phase==='empty'){
     $('gate').textContent=st.scene==='my'?'MY LIST':'GATE';$('count').textContent='0 / 0';
-    stage.innerHTML=st.mode==='pick'&&st.scene==='my'
+    stage.innerHTML=st.mode==='talk'
+      ?'<p class="situ">'+(st.scene==='all'?'아직 받아 온 대화가 없습니다.':'이 상황에는 아직 대화가 없습니다.')+'</p><p class="hint">상황을 \'전체\'로 바꾸거나 다른 방식을 골라 주세요.</p>'
+      :st.mode==='pick'&&st.scene==='my'
       ?'<p class="situ">내 표현은 카드에서만 나옵니다.</p><button class="go" data-act="mode" data-v="card">카드로 바꾸기</button>'
       :'<p class="situ">아직 넣은 표현이 없습니다.</p><p class="hint">아래 \'내 표현 추가\'에서 넣으면 여기에 나옵니다.</p>';
     return;
   }
   if(st.phase==='end'){
     $('gate').textContent='ARRIVED';$('count').textContent=n+' / '+n;
-    const miss=n-st.score,st3=starText();
-    stage.innerHTML='<div class="end"><div class="big">'+st.score+' / '+n+'</div><p>세트 완료 · '+(st.mode==='pick'?'통한 대답':'바로 떠오른 표현')+'</p>'
+    const st3=starText();
+    if(st.mode==='talk'){
+      const tt=st.ttot||0,ok=st.tok>=tt;
+      stage.innerHTML='<div class="end"><div class="big">'+st.tok+' / '+tt+'</div><p>대화 완료 · 통한 대답</p>'
+        +'<p><b>'+esc(progText())+'</b></p>'
+        +'<p>'+(ok?'모두 통했습니다. 이 대화는 통과입니다.':'안 통한 대답이 있어 이 대화는 2세트 뒤에 한 번 더, 내일도 다시 나옵니다.')+'</p></div>'
+        +'<button class="go" data-act="again">다음 대화</button>';
+      return;
+    }
+    const miss=n-st.score;
+    stage.innerHTML='<div class="end"><div class="big">'+st.score+' / '+n+'</div><p>세트 완료 · '+(st.mode==='pick'?'통한 대답':st.mode==='speak'?'말할 수 있었던 표현':'바로 떠오른 표현')+'</p>'
       +'<p><b>'+esc(progText())+'</b></p>'+(st3?'<p>'+esc(st3)+'</p>':'')
       +'<p>'+(miss?(st.mode==='pick'?'틀린 ':'막힌 ')+miss+'개는 2세트 뒤에 한 번 더, 내일도 다시 나옵니다.':'모두 통했습니다.')+'</p></div>'
       +'<button class="go" data-act="again">한 세트 더</button>';
@@ -558,7 +644,7 @@ function render(){
   }
   const it=S[st.round[st.i]],sc=SC.findIndex(s=>s[0]===it.s);
   $('gate').textContent=sc<0?'MY LIST':'GATE '+String(sc+1).padStart(2,'0')+' · '+SC[sc][2]+star(it.f);
-  $('count').textContent=(st.i+1)+' / '+n;
+  $('count').textContent=st.mode==='talk'?(st.turn+1)+' / '+it.turns.length:(st.i+1)+' / '+n;
   let h='';
   if(st.mode==='pick'){
     const done=st.phase==='done',hide=opt.blind&&canSay(it.said)&&!done&&!st.peek;
@@ -575,6 +661,35 @@ function render(){
         +'<div>'+sayBtn((it.o.find(x=>x[1])||[''])[0],'대답 듣기')+'</div>'
         +(st.unl?'<p class="note">이 장면의 돌발 상황이 열렸습니다.</p>':'')
         +'<button class="go" data-act="next">'+(st.i+1<n?'다음 문제':'세트 결과 보기')+'</button>'}
+  }else if(st.mode==='talk'){
+    const tn=it.turns[st.turn],done=st.phase==='done',hide=opt.blind&&canSay(tn.said)&&!done&&!st.peek,last=st.turn+1>=it.turns.length;
+    h=artHtml(it.s)+'<p class="situ">'+esc(it.q)+'</p>';
+    if(st.turn>0)h+='<div class="log">'+it.turns.slice(0,st.turn).map(x=>'<p><b>상대</b>'+esc(x.said)+'</p><p><b>나</b>'+esc(fill(rightOf(x)))+'</p>').join('')+'</div>';
+    h+=hide
+      ?'<div class="said hid"><small>상대가 한 말</small><b>소리로만 듣고 골라 보세요.</b><div class="row">'+sayBtn(tn.said)+'<button class="link" data-act="peek">글자 보기</button></div></div>'
+      :'<div class="said"><small>상대가 한 말</small>'+esc(tn.said)+'<div>'+sayBtn(tn.said)+'</div></div>';
+    h+='<div class="opts">';
+    st.order.forEach(k=>{const o=tn.o[k];let cls='opt';if(done&&o[1])cls+=' right';else if(done&&k===st.pick)cls+=' wrong';
+      h+='<button class="'+cls+'" data-act="pick" data-v="'+k+'"'+(done?' disabled':'')+'>'+esc(fill(o[0]))+'</button>'});
+    h+='</div>';
+    if(!done&&canListen())h+='<div class="row"><button class="link" data-act="mic">'+(st.listen?'듣는 중입니다':'말로 대답하기')+'</button></div>'+heardHtml();
+    if(done){const o=tn.o[st.pick];
+      h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+(st.heard?' 들린 말: "'+esc(st.heard)+'"':'')+'</p>'
+        +'<div>'+sayBtn(rightOf(tn),'대답 듣기')+'</div>'
+        +'<button class="go" data-act="next">'+(last?'대화 결과 보기':'대화 이어가기')+'</button>'}
+  }else if(st.mode==='speak'){
+    h=artHtml(it.s)+'<p class="hint">영어로 소리 내어 말해 보세요.</p><p class="situ">'+esc(it.q)+'</p>';
+    const ans='<div class="ans"><div><small>'+(it.s==='my'?'내가 넣은 표현':'이것만 해도 통함')+'</small><b>'+esc(fill(it.a))+'</b><div>'+sayBtn(it.a)+'</div></div>'
+      +(it.n?'<div><small>현지인은 보통</small><b>'+esc(fill(it.n))+'</b><div>'+sayBtn(it.n)+'</div></div>':'')+'</div>';
+    if(st.phase==='ask'){
+      h+=canListen()
+        ?'<button class="go" data-act="mic">'+(st.listen?'듣는 중입니다':st.heard||st.hmsg?'다시 말하기':'말하기')+'</button>'+heardHtml()
+        :'<p class="hint">이 화면에서는 마이크로 듣는 기능을 쓸 수 없습니다. 크롬 브라우저나 생존영어 앱에서 열면 됩니다.</p>';
+      h+='<div class="row"><button class="link" data-act="show">표현 보기</button></div>';
+    }else if(st.phase==='spoke'){
+      h+='<p class="verdict"><span class="pill ok">통했다</span>들린 말: "'+esc(st.heard)+'"</p>'+ans
+        +'<button class="go" data-act="next">'+(st.i+1<n?'다음 표현':'세트 결과 보기')+'</button>';
+    }else h+=ans+'<div class="two"><button class="y" data-act="knew">말할 수 있었다</button><button class="n" data-act="stuck">막혔다</button></div>';
   }else{
     h=artHtml(it.s)+'<p class="hint">머릿속으로 영어로 말해 보세요.</p><p class="situ">'+esc(it.q)+'</p>';
     if(st.phase==='ask')h+='<button class="go" data-act="show">표현 보기</button>';
@@ -584,13 +699,14 @@ function render(){
   }
   stage.innerHTML=h;
   if(WEB){
-    const want=st.mode==='pick'?[it.said,(it.o.find(x=>x[1])||[''])[0]]:[it.a,it.n];
+    const want=st.mode==='pick'?[it.said,(it.o.find(x=>x[1])||[''])[0]]:st.mode==='talk'?[it.turns[st.turn].said,rightOf(it.turns[st.turn])]:[it.a,it.n];
     want.forEach(t=>{if(t&&KNOWN.has(t))fetchClip(t).catch(()=>{})});
   }
 }
 
 function advance(){
   st.i++;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
+  st.turn=0;st.heard='';st.hmsg='';st.listen=false;
   st.phase=st.i>=st.round.length?'end':'ask';
   if(st.phase==='end'){
     // 세트 하나를 마쳤다: 오늘 세트 수와 연속 일수를 올린다
@@ -642,6 +758,16 @@ document.addEventListener('click',e=>{
   else if(a==='again'){if(pending){const p=pending;pending=null;p();return}newRound()}
   else if(a==='blind'){opt.blind=!opt.blind;ls.set('sv-opt',opt);st.peek=false}
   else if(a==='peek')st.peek=true;
+  else if(a==='mic'){
+    if(st.phase!=='ask'||st.listen)return;
+    listen(st.mode==='talk'?heardTalk:heardSpeak);
+  }
+  else if(a==='pick'&&st.phase==='ask'&&st.mode==='talk'){st.heard='';st.hmsg='';answerTalk(+v)}
+  else if(a==='next'&&st.mode==='talk'){
+    const it=TK[st.round[st.i]];
+    if(st.turn+1<it.turns.length){st.turn++;st.pick=-1;st.peek=false;st.heard='';st.hmsg='';st.order=shuffle([0,1,2]);st.phase='ask'}
+    else{st.ttot=it.turns.length;const all=st.tok>=st.ttot;if(all)st.score++;grade('talk',tkKey(it),all);advance()}
+  }
   else if(a==='pick'&&st.phase==='ask'){
     const p=P[st.round[st.i]],k=pk(p),was=unlocked(p.s),right=!!p.o[+v][1],rv=prog.pick.rev[k];
     st.pick=+v;st.phase='done';
@@ -651,11 +777,11 @@ document.addEventListener('click',e=>{
     st.unl=!p.t&&!was&&unlocked(p.s)&&P.some(x=>x.t&&x.s===p.s);
   }
   else if(a==='next')advance();
-  else if(a==='show')st.phase='shown';
+  else if(a==='show'){st.phase='shown';st.hmsg=''}
   else if(a==='knew'||a==='stuck'){
     const q=cards()[st.round[st.i]].q;
     if(a==='knew')st.score++;
-    grade('card',q,a==='knew');buzz(a==='knew');advance();
+    grade(st.mode==='speak'?'speak':'card',q,a==='knew');buzz(a==='knew');advance();
   }
   else if(a==='myadd')addMine();
   else if(a==='mydel'){
@@ -686,7 +812,7 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>Object.assign({},st,{draft:$('my-add').value}));
 function start(d){
   d=obj(d);
-  const S=d.mode==='card'?cards():P;
+  const S=d.mode==='pick'||!d.mode?P:d.mode==='talk'?TK:cards();
   if(Array.isArray(d.round)&&d.round.length&&d.round.every(i=>S[i])){
     if(typeof d.draft==='string')$('my-add').value=d.draft;
     delete d.draft;st=Object.assign(st,d);
@@ -700,13 +826,13 @@ let pending=null;
 try{fetch(BASE+'art.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{if(a&&typeof a==='object'){ART=a;render()}}).catch(()=>{})}catch(e){}
 if(WEB){
   const get=n=>fetch(BASE+n,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(n);return r.json()});
-  Promise.all([get('cards.json'),get('picks.json')]).then(([cards,picks])=>{
-    const txt=JSON.stringify({cards:cards,picks:picks});
+  Promise.all([get('cards.json'),get('picks.json'),get('talks.json').catch(()=>[])]).then(([cards,picks,talks])=>{
+    const txt=JSON.stringify({cards:cards,picks:picks,talks:talks});
     let old=null;try{old=localStorage.getItem('sv-content')}catch(e){}
     if(txt===old)return;
     try{localStorage.setItem('sv-content',txt)}catch(e){}
     pending=()=>{
-      if(!applyContent(cards,picks))return;
+      if(!applyContent(cards,picks,talks))return;
       indexKnown();buildChips();
       if(st.scene!=='all'&&st.scene!=='my'&&!SC.some(s=>s[0]===st.scene))st.scene='all';
       newRound();render();
