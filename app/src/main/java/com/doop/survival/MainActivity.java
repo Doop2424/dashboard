@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
                 android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "en-US");
         i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-US");
-        i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "영어로 말해 보세요");
         try {
             startActivityForResult(i, REQ_SPEECH);

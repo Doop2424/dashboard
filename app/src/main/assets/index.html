@@ -74,6 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="chips" id="chips" role="group" aria-label="장면 고르기">
     <button class="chip" data-act="scene" data-v="all" aria-pressed="true">전체</button>
     <button class="chip" data-act="scene" data-v="my" aria-pressed="false">내 표현</button>
+    <button class="chip" data-act="scene" data-v="weak" id="chip-weak" aria-pressed="false">약한 표현</button>
   </div>
   <div class="tools"><button class="tog" id="blind" data-act="blind" aria-pressed="false" hidden>글자 가리고 듣기</button></div>
 
@@ -155,6 +156,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #my-msg{margin:8px 0 0;color:var(--ink)}
 .me input{display:block;width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
 </style>
+  <details class="me" id="weak-box">
+    <summary id="weak-sum">약한 표현 목록</summary>
+    <p>고르기, 카드, 말하기, 대화에서 틀리거나 막힌 표현을 한곳에 모았습니다. 복습에서 세 번 맞히면 빠집니다. 위의 '약한 표현'을 누르면 이것만 골라 연습합니다.</p>
+    <ul id="weak-list"></ul>
+  </details>
   <details class="me" id="my-box">
     <summary>내 표현 추가 <span id="my-count"></span></summary>
     <p>음성 대화에서 막힌 표현을 넣어 두면 카드에 먼저 나옵니다. 한 줄에 하나씩 "상황 / 영어 표현"으로 적습니다. 이 휴대폰에만 저장됩니다.</p>
@@ -411,6 +417,8 @@ function grade(mode,k,right){
     if(right)delete B.again[k];else B.again[k]={d:t,r:doneToday(B)+RETRY_AFTER};
     saveProg();return 'retry';
   }
+  // 약한 표현 연습에서 복습 날짜 전에 맞힌 것은 추가 연습으로 보고 일정을 바꾸지 않는다
+  if(right&&st.scene==='weak'&&!(r&&r.d<=t)){if(a){delete B.again[k];saveProg()}return 'extra'}
   if(!right)B.again[k]={d:t,r:doneToday(B)+RETRY_AFTER};
   if(right){
     if(r){const n=r.s+1;if(n>=STEPS.length){delete B.rev[k];if(!B.pass.includes(k))B.pass.push(k)}else B.rev[k]={d:today()+STEPS[n],s:n}}
@@ -497,11 +505,16 @@ const words=t=>String(t).toLowerCase().replace(/[’`]/g,"'").replace(/\bcan't\b
   .replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>NUMW[w]||w).join(' ').split(' ').filter(Boolean);
 const FILLER=new Set(['please','the','a','an','um','uh','oh','well','okay','ok']);
 // 들린 말이 목표 문장의 낱말을 얼마나 담고 있는지 (0~1). 짧은 문장은 전부, 긴 문장은 70% 이상이면 통한 것으로 본다.
+// 한 글자만 다른 낱말인지 (americano / americana)
+const near1=(a,b)=>{const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0;while(i<la&&i<lb&&a[i]===b[i])i++;let x=la-1,y=lb-1;while(x>=i&&y>=i&&a[x]===b[y]){x--;y--}return Math.max(x-i,y-i)<=0};
 function hitRate(heard,target){
-  const h=new Set(words(heard));let t=words(target).filter(w=>!FILLER.has(w));
+  const H=words(heard),h=new Set(H);let t=words(target).filter(w=>!FILLER.has(w));
+  for(let i=0;i+1<H.length;i++)h.add(H[i]+H[i+1]); // "stomach ache" 처럼 띄어 들린 말
   if(!t.length)t=words(target);
   if(!t.length)return 0;
-  return t.filter(w=>h.has(w)).length/t.length;
+  const hit=(w,i)=>h.has(w)||(i+1<t.length&&h.has(w+t[i+1]))||(i>0&&h.has(t[i-1]+w)) // "wi fi" 를 "wifi" 로 들은 경우
+    ||(w.length>=5&&H.some(x=>x.length>=4&&near1(w,x)));
+  return t.filter(hit).length/t.length;
 }
 const passes=(heard,target)=>{const n=words(target).filter(w=>!FILLER.has(w)).length||words(target).length;return hitRate(heard,target)>=(n<=2?1:0.7)};
 let heardCb=null;
@@ -512,7 +525,7 @@ function listen(cb){
   try{if(AU)AU.pause()}catch(e){}
   if(window.Android){try{Android.listen()}catch(e){window.onHeard([],'마이크를 열지 못했습니다')}return}
   try{
-    const r=new SR();let got=false;r.lang='en-US';r.maxAlternatives=3;r.interimResults=false;
+    const r=new SR();let got=false;r.lang='en-US';r.maxAlternatives=5;r.interimResults=false;
     r.onresult=e=>{got=true;const a=[],res=e.results[0];for(let i=0;i<res.length;i++)a.push(res[i].transcript);window.onHeard(a)};
     r.onerror=e=>{got=true;window.onHeard([],{'not-allowed':'마이크 권한이 꺼져 있습니다. 브라우저 주소창의 자물쇠에서 마이크를 허용해 주세요','service-not-allowed':'이 브라우저에서는 음성 인식이 막혀 있습니다','no-speech':'소리가 들리지 않았습니다','audio-capture':'마이크를 찾지 못했습니다','network':'음성 인식에는 인터넷 연결이 필요합니다'}[e.error]||('음성 인식 오류 ('+e.error+')'))};
     r.onend=()=>{if(!got)window.onHeard([],'소리가 들리지 않았습니다')};
@@ -553,13 +566,22 @@ const src=()=>st.mode==='pick'?P:st.mode==='talk'?TK:cards();
 const tkKey=t=>t.s+'|'+t.q;
 const keyAt=i=>st.mode==='pick'?pk(P[i]):st.mode==='talk'?tkKey(TK[i]):cards()[i].q;
 // 지금 고른 방식과 상황에서 나올 수 있는 항목들
-const poolIds=()=>{const S=src();return S.map((_,i)=>i).filter(i=>(st.scene==='all'||S[i].s===st.scene)&&(st.mode!=='pick'||!S[i].t||unlocked(S[i].s)))};
+// 약한 표현: 틀리거나 막혀서 복습 중인 것. 카드와 말하기는 같은 표현이라 함께 본다
+const weakKeys=m=>m==='pick'?Object.keys(prog.pick.rev):m==='talk'?Object.keys(prog.talk.rev):Array.from(new Set(Object.keys(prog.card.rev).concat(Object.keys(prog.speak.rev))));
+const WSEEN={};
+const poolIds=()=>{const S=src(),W=st.scene==='weak'?new Set(weakKeys(st.mode)):null;return S.map((_,i)=>i).filter(i=>(st.scene==='all'||(W?W.has(keyAt(i)):S[i].s===st.scene))&&(st.mode!=='pick'||!S[i].t||unlocked(S[i].s)))};
 
 // 새 세트(5개)를 짠다: 복습할 것 2개까지 먼저, 나머지는 아직 통과하지 않은 새 문제를 별 많은 순으로.
 // 맞힌 문제는 한 바퀴가 끝날 때까지 다시 나오지 않는다.
 function newRound(){
   const S=src(),B=prog[st.mode],t=today(),ids=poolIds();
   Object.keys(B.again).forEach(k=>{if(B.again[k].d!==t)delete B.again[k]}); // 어제 것은 버린다
+  if(st.scene==='weak'){
+    // 복습 날짜가 된 것 먼저, 그다음은 이번에 덜 본 것부터 돌아가며 낸다
+    const late=i=>{const r=B.rev[keyAt(i)];return r&&r.d<=t?0:1};
+    const o=ids.slice().sort((x,y)=>(late(x)-late(y))||((WSEEN[keyAt(x)]||0)-(WSEEN[keyAt(y)]||0))||(hash32(prog.seed+keyAt(x))-hash32(prog.seed+keyAt(y))));
+    st.round=o.slice(0,st.mode==='talk'?1:ROUND);st.round.forEach(i=>{WSEEN[keyAt(i)]=(WSEEN[keyAt(i)]||0)+1});st.lap=false;
+  }else{
   const dn=doneToday(B);
   const retry=ids.filter(i=>{const a=B.again[keyAt(i)],r=B.rev[keyAt(i)];return a&&a.r<=dn&&r&&r.d>t}).sort((x,y)=>B.again[keyAt(x)].r-B.again[keyAt(y)].r);
   let due=ids.filter(i=>B.rev[keyAt(i)]&&B.rev[keyAt(i)].d<=t);
@@ -578,6 +600,7 @@ function newRound(){
   // 앞자리 2개: 오늘 틀려서 다시 낼 것 먼저, 그다음 날짜가 된 복습
   const first=retry.concat(due.filter(i=>!retry.includes(i)));
   st.round=first.slice(0,REVIEWS_FIRST).concat(fresh,first.slice(REVIEWS_FIRST)).slice(0,st.mode==='talk'?1:ROUND);
+  }
   st.i=0;st.score=0;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
   st.turn=0;st.tok=0;st.heard='';st.hmsg='';st.listen=false;
   st.phase=st.round.length?'ask':'empty';
@@ -586,17 +609,20 @@ function newRound(){
 // "통과 32/86 · 복습 대기 3 · 오늘 2세트 · 연속 4일"
 function progText(){
   const B=prog[st.mode],ids=poolIds(),t=today();
+  if(st.scene==='weak'){const s0=prog.sets.d===t?prog.sets.n:0,k0=prog.streak.d===t||prog.streak.d===t-1?prog.streak.n:0;return '약한 표현 '+ids.length+'개 · 오늘 '+s0+'세트 · 연속 '+k0+'일'}
   const done=ids.filter(i=>B.pass.includes(keyAt(i))).length,wait=ids.filter(i=>B.rev[keyAt(i)]).length;
   const sets=prog.sets.d===t?prog.sets.n:0,streak=prog.streak.d===t||prog.streak.d===t-1?prog.streak.n:0;
   return '통과 '+done+'/'+ids.length+(wait?' · 복습 대기 '+wait:'')+' · 오늘 '+sets+'세트 · 연속 '+streak+'일';
 }
 function starText(){
+  if(st.scene==='weak')return '';
   const S=src(),B=prog[st.mode],ids=poolIds().filter(i=>S[i].f===3);
   return ids.length?'★★★ 문장 '+ids.filter(i=>B.pass.includes(keyAt(i))).length+'/'+ids.length+' 통과':'';
 }
 
 function footText(){
   const base=(st.lap?'한 바퀴를 다 돌아 처음부터 다시 냅니다. ':'')+progText()+'.';
+  if(st.scene==='weak')return base+' 틀리거나 막힌 표현만 모아 연습합니다. 복습 날짜에 세 번 맞히면 여기서 빠집니다.';
   if(st.mode==='card')return base+' 막힌 표현만 다음 날 다시 나옵니다.';
   if(st.mode==='speak')return base+' 말로 통하면 통과입니다. 막힌 표현은 2세트 뒤와 다음 날 다시 나옵니다.';
   if(st.mode==='talk')return base+' 대답을 모두 맞혀야 그 대화가 통과됩니다.';
@@ -613,11 +639,13 @@ function render(){
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===st.scene));
   const bl=$('blind');bl.hidden=!((st.mode==='pick'||st.mode==='talk')&&hasVoice());bl.setAttribute('aria-pressed',!!opt.blind);
   const S=src(),n=st.round.length,stage=$('stage');
-  $('foot').textContent=footText();
+  $('foot').textContent=footText();renderWeak();
   $('stat').textContent='고르기 '+P.length+'문제 · 카드 '+C.length+'장 · 대화 '+TK.length+'개';
   if(st.phase==='empty'){
-    $('gate').textContent=st.scene==='my'?'MY LIST':'GATE';$('count').textContent='0 / 0';
-    stage.innerHTML=st.mode==='talk'
+    $('gate').textContent=st.scene==='my'?'MY LIST':st.scene==='weak'?'WEAK':'GATE';$('count').textContent='0 / 0';
+    stage.innerHTML=st.scene==='weak'
+      ?'<p class="situ">이 방식에는 약한 표현이 없습니다.</p><p class="hint">틀리거나 막힌 표현이 여기에 모입니다. 다른 방식에 모인 것은 아래 \'약한 표현 목록\'에서 볼 수 있습니다.</p>'
+      :st.mode==='talk'
       ?'<p class="situ">'+(st.scene==='all'?'아직 받아 온 대화가 없습니다.':'이 상황에는 아직 대화가 없습니다.')+'</p><p class="hint">상황을 \'전체\'로 바꾸거나 다른 방식을 골라 주세요.</p>'
       :st.mode==='pick'&&st.scene==='my'
       ?'<p class="situ">내 표현은 카드에서만 나옵니다.</p><button class="go" data-act="mode" data-v="card">카드로 바꾸기</button>'
@@ -631,14 +659,14 @@ function render(){
       const tt=st.ttot||0,ok=st.tok>=tt;
       stage.innerHTML='<div class="end"><div class="big">'+st.tok+' / '+tt+'</div><p>대화 완료 · 통한 대답</p>'
         +'<p><b>'+esc(progText())+'</b></p>'
-        +'<p>'+(ok?'모두 통했습니다. 이 대화는 통과입니다.':'안 통한 대답이 있어 이 대화는 2세트 뒤에 한 번 더, 내일도 다시 나옵니다.')+'</p></div>'
+        +'<p>'+(ok?'모두 통했습니다. 이 대화는 통과입니다.':(st.scene==='weak'?'안 통한 대답이 있어 이 대화는 내일 다시 나옵니다.':'안 통한 대답이 있어 이 대화는 2세트 뒤에 한 번 더, 내일도 다시 나옵니다.'))+'</p></div>'
         +'<button class="go" data-act="again">다음 대화</button>';
       return;
     }
     const miss=n-st.score;
     stage.innerHTML='<div class="end"><div class="big">'+st.score+' / '+n+'</div><p>세트 완료 · '+(st.mode==='pick'?'통한 대답':st.mode==='speak'?'말할 수 있었던 표현':'바로 떠오른 표현')+'</p>'
       +'<p><b>'+esc(progText())+'</b></p>'+(st3?'<p>'+esc(st3)+'</p>':'')
-      +'<p>'+(miss?(st.mode==='pick'?'틀린 ':'막힌 ')+miss+'개는 2세트 뒤에 한 번 더, 내일도 다시 나옵니다.':'모두 통했습니다.')+'</p></div>'
+      +'<p>'+(miss?(st.mode==='pick'?'틀린 ':'막힌 ')+miss+(st.scene==='weak'?'개는 내일 다시 나옵니다.':'개는 2세트 뒤에 한 번 더, 내일도 다시 나옵니다.'):'모두 통했습니다.')+'</p></div>'
       +'<button class="go" data-act="again">한 세트 더</button>';
     return;
   }
@@ -704,6 +732,20 @@ function render(){
   }
 }
 
+let weakSig='';
+function renderWeak(){
+  const el=$('weak-list');if(!el)return;
+  const nm=c=>{const x=SC.find(s=>s[0]===c);return x?x[1]:'내 표현'},rows=[];
+  const ex=weakKeys('card');
+  cards().forEach(c=>{if(ex.includes(c.q))rows.push([fill(c.a),nm(c.s)+' · '+c.q,'카드·말하기',c.a])});
+  P.forEach(p=>{if(prog.pick.rev[pk(p)])rows.push([fill(rightOf(p)),nm(p.s)+' · '+p.q,'고르기',rightOf(p)])});
+  TK.forEach(k=>{if(prog.talk.rev[tkKey(k)])rows.push([k.q,nm(k.s),'대화',''])});
+  const cw=$('chip-weak');if(cw){const n=poolCount(st.mode);cw.textContent='약한 표현'+(n?' '+n:'')}
+  $('weak-sum').textContent='약한 표현 목록 ('+rows.length+')';
+  const sig=JSON.stringify(rows);if(sig===weakSig)return;weakSig=sig;
+  el.innerHTML=rows.length?rows.map(r=>'<li><span>'+esc(r[0])+'<small>'+esc(r[2])+' · '+esc(r[1])+'</small></span>'+(r[3]?sayBtn(r[3]):'')+'</li>').join(''):'<li><span>아직 없습니다.</span></li>';
+}
+const poolCount=m=>{const W=new Set(weakKeys(m));return m==='pick'?P.filter(p=>W.has(pk(p))).length:m==='talk'?TK.filter(k=>W.has(tkKey(k))).length:cards().filter(c=>W.has(c.q)).length};
 function advance(){
   st.i++;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
   st.turn=0;st.heard='';st.hmsg='';st.listen=false;
@@ -773,7 +815,7 @@ document.addEventListener('click',e=>{
     st.pick=+v;st.phase='done';
     if(right)st.score++;
     const g=grade('pick',k,right);buzz(right);
-    st.was=g==='retry'?(right?'다시 맞혔습니다. 내일 한 번 더 나옵니다.':'2세트 뒤에 한 번 더 나옵니다.'):right?(rv?(prog.pick.rev[k]?'복습 통과. '+STEPS[prog.pick.rev[k].s]+'일 뒤 한 번 더 나옵니다.':'복습을 모두 마쳤습니다.'):''):'2세트 뒤에 한 번 더, 내일도 다시 나옵니다.';
+    st.was=g==='extra'?'추가 연습입니다. 복습 일정은 그대로입니다.':g==='retry'?(right?'다시 맞혔습니다. 내일 한 번 더 나옵니다.':'2세트 뒤에 한 번 더 나옵니다.'):right?(rv?(prog.pick.rev[k]?'복습 통과. '+STEPS[prog.pick.rev[k].s]+'일 뒤 한 번 더 나옵니다.':'복습을 모두 마쳤습니다.'):''):'2세트 뒤에 한 번 더, 내일도 다시 나옵니다.';
     st.unl=!p.t&&!was&&unlocked(p.s)&&P.some(x=>x.t&&x.s===p.s);
   }
   else if(a==='next')advance();
@@ -802,7 +844,7 @@ document.addEventListener('input',e=>{
 
 const chips=$('chips');
 function buildChips(){
-  Array.from(chips.querySelectorAll('.chip')).forEach(c=>{if(c.dataset.v!=='all'&&c.dataset.v!=='my')c.remove()});
+  Array.from(chips.querySelectorAll('.chip')).forEach(c=>{if(c.dataset.v!=='all'&&c.dataset.v!=='my'&&c.dataset.v!=='weak')c.remove()});
   SC.forEach(s=>{const c=document.createElement('button');c.className='chip';c.dataset.act='scene';c.dataset.v=s[0];c.setAttribute('aria-pressed','false');c.textContent=s[1]+star(s[3]);chips.appendChild(c)});
 }
 buildChips();
@@ -834,7 +876,7 @@ if(WEB){
     pending=()=>{
       if(!applyContent(cards,picks,talks))return;
       indexKnown();buildChips();
-      if(st.scene!=='all'&&st.scene!=='my'&&!SC.some(s=>s[0]===st.scene))st.scene='all';
+      if(st.scene!=='all'&&st.scene!=='my'&&st.scene!=='weak'&&!SC.some(s=>s[0]===st.scene))st.scene='all';
       newRound();render();
     };
     if(st.i===0&&st.phase==='ask'){const p=pending;pending=null;p()}
