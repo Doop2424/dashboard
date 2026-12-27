@@ -64,6 +64,12 @@ public class MainActivity extends Activity {
             return text != null && (Content.hasClip(app, Content.hash(text)) || Content.known(app, text));
         }
 
+        /** 정답 진동을 고르고 한 번 울려 준다. 위젯도 같은 진동을 쓴다. */
+        @android.webkit.JavascriptInterface
+        public void hapticOk(int id) {
+            Haptic.choose(app, id);
+        }
+
         @android.webkit.JavascriptInterface
         public void haptic(int right) {
             Haptic.play(app, right == 1);
