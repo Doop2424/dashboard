@@ -1,7 +1,7 @@
 """content/*.json 을 검사하고, 녹음이 없는 영어 문장의 음성 파일을 만든다.
 
 - 녹음 파일 이름: 문장의 MD5 앞 10자리 + .mp3 (앱이 같은 규칙으로 찾는다)
-- 상대의 말(picks.json 의 said)은 여러 목소리를 돌려 쓰고, 내가 하는 말(고르기의 정답, 카드 표현 a·n)은 한 목소리
+- 상대의 말(picks.json 과 talks.json 의 said)은 여러 목소리를 돌려 쓰고, 내가 하는 말(고르기의 정답, 카드 표현 a·n)은 한 목소리
 """
 import hashlib, json, os, subprocess, sys, urllib.request
 
@@ -38,6 +38,20 @@ for i, p in enumerate(picks, 1):
     if any(not isinstance(x, list) or len(x) < 3 or not x[0] for x in o) or sum(1 for x in o if x[1] == 1) != 1:
         fail(f"picks.json {i}번째: 보기는 [대답, 1 또는 0, 이유] 이고 정답(1)은 하나여야 합니다")
 
+talks = []
+if os.path.exists(os.path.join(ROOT, "talks.json")):
+    talks = load("talks.json")
+for i, t in enumerate(talks, 1):
+    turns = t.get("turns")
+    if not t.get("s") or not t.get("q") or not isinstance(turns, list) or not turns:
+        fail(f"talks.json {i}번째: s(상황), q(설명), turns(주고받는 말)가 필요합니다")
+    for j, p in enumerate(turns, 1):
+        o = p.get("o")
+        if not p.get("said") or not isinstance(o, list) or len(o) != 3:
+            fail(f"talks.json {i}번째 대화의 {j}번째 말: said, 보기 3개(o)가 필요합니다")
+        if any(not isinstance(x, list) or len(x) < 3 or not x[0] for x in o) or sum(1 for x in o if x[1] == 1) != 1:
+            fail(f"talks.json {i}번째 대화의 {j}번째 말: 보기는 [대답, 1 또는 0, 이유] 이고 정답(1)은 하나여야 합니다")
+
 todo, seen = [], set()
 for i, p in enumerate(picks):
     todo.append((p["said"], VOICES[i % len(VOICES)]))
@@ -47,6 +61,11 @@ for c in cards:
     todo.append((c["a"], "af_heart"))
     if c.get("n"):
         todo.append((c["n"], "af_heart"))
+# 이어지는 대화: 한 대화 안에서는 상대의 목소리가 같아야 한다
+for i, t in enumerate(talks):
+    for p in t["turns"]:
+        todo.append((p["said"], VOICES[i % len(VOICES)]))
+        todo.append((next(x[0] for x in p["o"] if x[1] == 1), "af_heart"))
 os.makedirs(CLIPS, exist_ok=True)
 missing = []
 for text, voice in todo:

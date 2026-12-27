@@ -35,7 +35,7 @@ final class Content {
     static final String VERSION_URL = "https://raw.githubusercontent.com/Doop2424/dashboard/survival-widget/app/build.gradle";
     /** 최신 설치 파일. 누르면 브라우저가 내려받는다. */
     static final String APK_URL = "https://github.com/Doop2424/dashboard/releases/download/survival-widget-latest/survival-english.apk";
-    private static final String[] FILES = {"cards.json", "picks.json"};
+    private static final String[] FILES = {"cards.json", "picks.json", "talks.json"};
     private static final int MAX_CLIPS_PER_SYNC = 300;
     private static final Map<String, JSONArray> cache = new HashMap<>();
     private static final Map<String, Long> cacheTime = new HashMap<>();
@@ -84,19 +84,43 @@ final class Content {
             if (o == null || o.optString("q").isEmpty()) return false;
             if ("cards.json".equals(name)) {
                 if (o.optString("a").isEmpty()) return false;
-            } else {
-                JSONArray opts = o.optJSONArray("o");
-                if (o.optString("said").isEmpty() || opts == null || opts.length() != 3) return false;
-                int right = 0;
-                for (int k = 0; k < 3; k++) {
-                    JSONArray one = opts.optJSONArray(k);
-                    if (one == null || one.optString(0).isEmpty()) return false;
-                    if (one.optInt(1) == 1) right++;
-                }
-                if (right != 1) return false;
+            } else if ("talks.json".equals(name)) {
+                JSONArray turns = o.optJSONArray("turns");
+                if (turns == null || turns.length() == 0) return false;
+                for (int k = 0; k < turns.length(); k++) if (!validTurn(turns.optJSONObject(k))) return false;
+            } else if (!validTurn(o)) {
+                return false;
             }
         }
         return true;
+    }
+
+    /** 상대의 말 하나와 보기 3개(정답 하나). */
+    private static boolean validTurn(JSONObject o) {
+        JSONArray opts = o == null ? null : o.optJSONArray("o");
+        if (opts == null || o.optString("said").isEmpty() || opts.length() != 3) return false;
+        int right = 0;
+        for (int k = 0; k < 3; k++) {
+            JSONArray one = opts.optJSONArray(k);
+            if (one == null || one.optString(0).isEmpty()) return false;
+            if (one.optInt(1) == 1) right++;
+        }
+        return right == 1;
+    }
+
+    /** 이어지는 대화에 나오는 영어 문장(상대의 말, 통하는 대답). */
+    private static Set<String> talkTexts(Context ctx) {
+        Set<String> out = new LinkedHashSet<>();
+        JSONArray talks = load(ctx, "talks.json");
+        for (int i = 0; i < talks.length(); i++) {
+            JSONArray turns = talks.optJSONObject(i).optJSONArray("turns");
+            for (int k = 0; turns != null && k < turns.length(); k++) {
+                out.add(turns.optJSONObject(k).optString("said"));
+                String right = rightAnswer(turns.optJSONObject(k));
+                if (!right.isEmpty()) out.add(right);
+            }
+        }
+        return out;
     }
 
     static String hash(String text) {
@@ -170,6 +194,7 @@ final class Content {
             String natural = cards.optJSONObject(i).optString("n");
             if (!natural.isEmpty()) texts.add(natural);
         }
+        texts.addAll(talkTexts(ctx));
         int tried = 0;
         for (String t : texts) {
             if (tried >= MAX_CLIPS_PER_SYNC) break;
@@ -218,7 +243,7 @@ final class Content {
             JSONObject c = cards.optJSONObject(i);
             if (text.equals(c.optString("a")) || text.equals(c.optString("n"))) return true;
         }
-        return false;
+        return talkTexts(ctx).contains(text);
     }
 
     /** 저장소에 지금 설치된 것보다 새 버전이 있으면 true. 마지막으로 받아온 정보 기준. */

@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
         // 화면(페이지)이 위젯과 같은 내용과 녹음을 쓰도록 이어 준다
-        web.addJavascriptInterface(new Bridge(getApplicationContext()), "Android");
+        web.addJavascriptInterface(new Bridge(getApplicationContext(), this), "Android");
         setContentView(web);
         // 앱을 열면 저장소의 최신 문제·카드를 바로 받아와 위젯에 반영한다
         final android.content.Context app = getApplicationContext();
@@ -44,9 +44,22 @@ public class MainActivity extends Activity {
     /** 페이지에서 부르는 기능. 내용은 위젯과 같은 원본을 읽고, 소리는 앱에 든 녹음을 튼다. */
     static final class Bridge {
         private final android.content.Context app;
+        private final MainActivity screen;
 
-        Bridge(android.content.Context app) {
+        Bridge(android.content.Context app, MainActivity screen) {
             this.app = app;
+            this.screen = screen;
+        }
+
+        @android.webkit.JavascriptInterface
+        public String talks() {
+            return Content.load(app, "talks.json").toString();
+        }
+
+        /** 마이크로 영어를 듣고 들린 말을 페이지의 onHeard 로 돌려준다. */
+        @android.webkit.JavascriptInterface
+        public void listen() {
+            screen.runOnUiThread(screen::startListening);
         }
 
         @android.webkit.JavascriptInterface
@@ -97,6 +110,40 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton("나중에", null)
                 .show();
+    }
+
+    private static final int REQ_SPEECH = 7;
+
+    /** 폰의 음성 인식 창을 영어로 연다. 권한은 그 창이 직접 받는다. */
+    private void startListening() {
+        android.content.Intent i = new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "en-US");
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-US");
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "영어로 말해 보세요");
+        try {
+            startActivityForResult(i, REQ_SPEECH);
+        } catch (Exception e) {
+            heard(null, "이 폰에서 음성 인식을 열지 못했습니다");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, android.content.Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != REQ_SPEECH) return;
+        java.util.ArrayList<String> got = data == null ? null
+                : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+        if (result == RESULT_OK && got != null && !got.isEmpty()) heard(got, "");
+        else heard(null, "소리가 들리지 않았습니다");
+    }
+
+    private void heard(java.util.List<String> alts, String error) {
+        org.json.JSONArray a = new org.json.JSONArray();
+        if (alts != null) for (String t : alts) a.put(t);
+        web.evaluateJavascript("window.onHeard&&window.onHeard(" + a + "," + org.json.JSONObject.quote(error) + ")", null);
     }
 
     @Override
