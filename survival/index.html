@@ -135,6 +135,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .me{margin-top:18px;border-top:1.5px solid var(--line);padding-top:12px;font-size:14px}
+.hap{display:grid;gap:6px}
+.hap button{font:inherit;font-size:15px;text-align:left;min-height:44px;padding:8px 12px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.hap button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
 .me summary{cursor:pointer;font-weight:700;min-height:32px}
 .me p{margin:6px 0 10px;color:var(--muted);font-size:13px}
 .me label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
@@ -163,6 +166,11 @@ button{font:inherit;color:inherit;cursor:pointer}
     <input id="me-name" type="text" autocomplete="off" autocapitalize="words" placeholder="Kim" maxlength="30">
     <label for="me-job">직업 (영어로, a/an 포함)</label>
     <input id="me-job" type="text" autocomplete="off" autocapitalize="none" placeholder="an office worker" maxlength="40">
+  </details>
+  <details class="me">
+    <summary>정답 진동 고르기</summary>
+    <p>눌러 보면 바로 울립니다. 마지막에 누른 것이 정답 진동으로 저장됩니다. 웹에서는 세기 차이가 덜 느껴질 수 있습니다.</p>
+    <div class="hap" id="hap-list"></div>
   </details>
 </main>
 
@@ -377,7 +385,11 @@ const saveProg=()=>ls.set('sv-prog',prog);
 let ART={};
 const artHtml=sc=>{sc=String(sc).split(' · ')[0];const a=ART[sc];return a?'<div class="art" role="img" aria-label="'+esc(sc)+' 그림" style="aspect-ratio:'+a[1]+'/'+a[2]+';background-image:url('+BASE+'art/'+a[0]+')"></div>':''};
 // 진동: 맞히면 가볍게 톡톡, 틀리면 묵직하게 두 번. 앱에서는 기기 진동을, 웹에서는 브라우저 진동을 쓴다.
-function buzz(ok){try{if(window.Android&&Android.haptic)Android.haptic(ok?1:0);else if(navigator.vibrate)navigator.vibrate(ok?[18,55,30]:[110,80,110])}catch(e){}}
+// 정답 진동은 아래 중에서 고른다 (앱의 Haptic.java와 순서가 같아야 한다)
+const HAP=[['톡톡 (기본)',[18,55,30]],['세게 톡톡',[35,60,45]],['살짝 한 번',[15]],['톡톡톡 점점 세게',[15,45,20,45,30]],['부드럽게 길게',[80]],['빠르게 또르르',[10,28,10,28,10,28,18]],['진동 없음',[]]];
+function buzzOk(i){try{if(window.Android&&Android.hapticOk)Android.hapticOk(i);else if(window.Android&&Android.haptic){if(HAP[i][1].length)Android.haptic(1)}else if(navigator.vibrate&&HAP[i][1].length)navigator.vibrate(HAP[i][1])}catch(e){}}
+function buzz(ok){if(ok){buzzOk(opt.hap);return}try{if(window.Android&&Android.haptic)Android.haptic(0);else if(navigator.vibrate)navigator.vibrate([110,80,110])}catch(e){}}
+function renderHap(){const el=$('hap-list');if(!el)return;el.textContent='';HAP.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.dataset.act='hap';b.dataset.v=i;b.setAttribute('aria-pressed',String(opt.hap===i));b.textContent=h[0]+(opt.hap===i?' ✓':'');el.appendChild(b)})}
 const hash32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 // 오늘 이 모드에서 끝낸 세트 수
 const doneToday=B=>B.done.d===today()?B.done.n:0;
@@ -397,7 +409,7 @@ function grade(mode,k,right){
   saveProg();
 }
 let me=Object.assign({name:'',job:''},obj(ls.get('sv-me',{})));
-let opt=Object.assign({blind:false},obj(ls.get('sv-opt',{})));
+let opt=Object.assign({blind:false,hap:0},obj(ls.get('sv-opt',{})));if(!(opt.hap>=0&&opt.hap<7))opt.hap=0;
 const fill=t=>{
   const n=String(me.name||'').trim(),j=String(me.job||'').trim();
   if(n)t=t.replace(/\bKim\b/g,n);
@@ -624,6 +636,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='say'){say(b.dataset.t);return}
+  if(a==='hap'){opt.hap=+v;ls.set('sv-opt',opt);renderHap();buzzOk(opt.hap);return}
   if(a==='mode'){if(st.mode===v)return;st.mode=v;newRound()}
   else if(a==='scene'){st.scene=v;newRound()}
   else if(a==='again'){if(pending){const p=pending;pending=null;p();return}newRound()}
@@ -667,7 +680,7 @@ function buildChips(){
   SC.forEach(s=>{const c=document.createElement('button');c.className='chip';c.dataset.act='scene';c.dataset.v=s[0];c.setAttribute('aria-pressed','false');c.textContent=s[1]+star(s[3]);chips.appendChild(c)});
 }
 buildChips();
-renderMy();
+renderMy();renderHap();
 
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>Object.assign({},st,{draft:$('my-add').value}));
