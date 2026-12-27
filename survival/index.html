@@ -373,7 +373,7 @@ function loadProg(){
 }
 let prog=loadProg();
 const saveProg=()=>ls.set('sv-prog',prog);
-// 상황 그림 (2컷 세로 시트). 웹에서만 저장소의 art.json을 읽어 쓴다: {상황 이름: [파일, 너비, 높이]}
+// 상황 그림 (2컷 세로 시트). 저장소의 art.json을 읽어 쓴다: {상황 이름: [파일, 너비, 높이]}
 let ART={};
 const artHtml=sc=>{sc=String(sc).split(' · ')[0];const a=ART[sc];return a?'<div class="art" role="img" aria-label="'+esc(sc)+' 그림" style="aspect-ratio:'+a[1]+'/'+a[2]+';background-image:url('+BASE+'art/'+a[0]+')"></div>':''};
 const hash32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -681,9 +681,10 @@ function start(d){
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 // 웹: 열 때마다 저장소의 최신 내용을 받아 온다. 첫 문제를 풀기 전이면 바로 바꾸고, 풀던 중이면 다음 판부터 쓴다.
 let pending=null;
+// 상황 그림 목록은 웹과 앱 화면 모두 저장소에서 읽는다 (인터넷이 없으면 그림 없이 나온다)
+try{fetch(BASE+'art.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{if(a&&typeof a==='object'){ART=a;render()}}).catch(()=>{})}catch(e){}
 if(WEB){
   const get=n=>fetch(BASE+n,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(n);return r.json()});
-  get('art.json').then(a=>{if(a&&typeof a==='object'){ART=a;render()}}).catch(()=>{});
   Promise.all([get('cards.json'),get('picks.json')]).then(([cards,picks])=>{
     const txt=JSON.stringify({cards:cards,picks:picks});
     let old=null;try{old=localStorage.getItem('sv-content')}catch(e){}
