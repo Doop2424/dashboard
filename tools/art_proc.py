@@ -4,7 +4,7 @@ from PIL import Image, ImageFilter
 D='/tmp/claude-tool-results/aac79772-0615-5ed0-b2d7-9d855c720913/mcp-claude-in-chrome-blob-'
 def rect(a):
     # 그림은 폭 전체를 채운다: 대화 화면 바탕색과 다른 점이 줄의 85% 이상인 줄을 그림으로 본다
-    bg=np.array([248,249,250])
+    bg=np.array([248,249,250]) if np.median(a[-3:,:20])>128 else np.median(a[-3:,:20].reshape(-1,3),axis=0)  # 대화 화면 바탕색 (밝은 화면·어두운 화면)
     rows=((np.abs(a[:,20:688]-bg).sum(axis=2)>14).mean(axis=1)>0.85)
     best=(0,0,0);y=0;H=len(rows)
     while y<H:
