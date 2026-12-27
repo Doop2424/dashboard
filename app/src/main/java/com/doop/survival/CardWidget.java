@@ -62,6 +62,7 @@ public class CardWidget extends AppWidgetProvider {
     private static final int SET_SIZE = 5;
     private static final int REVIEWS_FIRST = 2;
     private static final int[] STEPS = {1, 3, 7};
+    private static final int RETRY_AFTER = 2;
     private static MediaPlayer player;
     private static PendingResult playing;
     private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
@@ -199,12 +200,40 @@ public class CardWidget extends AppWidgetProvider {
         return seed;
     }
 
-    /** 맞히면 통과(복습 중이면 다음 간격으로), 틀리면 내일 다시. */
+    /** 오늘 다시 낼 것: 문장 → [오늘, 몇 세트를 끝낸 뒤 낼지]. */
+    private static JSONObject again(SharedPreferences p, String m) {
+        try {
+            return new JSONObject(p.getString("again_" + m, "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    /** 오늘 이 모드에서 끝낸 세트 수. */
+    private static int doneToday(SharedPreferences p, String m) {
+        return p.getLong("done_day_" + m, 0L) == today() ? p.getInt("done_n_" + m, 0) : 0;
+    }
+
+    /**
+     * 맞히면 통과(복습 중이면 다음 간격으로), 틀리면 오늘 2세트 뒤에 한 번 더 + 내일 다시.
+     * 오늘 다시 나온 문제는 맞혀도 내일 복습이 그대로 남는다.
+     */
     private static void grade(SharedPreferences p, String m, String key, boolean right) {
         Set<String> pass = passed(p, m);
         JSONObject rev = reviews(p, m);
+        JSONObject again = again(p, m);
+        long today = today();
         try {
             JSONArray r = rev.optJSONArray(key);
+            JSONArray a = again.optJSONArray(key);
+            JSONArray later = new JSONArray().put(today).put(doneToday(p, m) + RETRY_AFTER);
+            if (a != null && a.optLong(0) == today && r != null && r.optLong(0) > today) {
+                if (right) again.remove(key);
+                else again.put(key, later);
+                p.edit().putString("again_" + m, again.toString()).apply();
+                return;
+            }
+            if (!right) again.put(key, later);
             if (right) {
                 if (r != null) {
                     int next = r.optInt(1) + 1;
@@ -223,7 +252,8 @@ public class CardWidget extends AppWidgetProvider {
             }
         } catch (Exception ignored) {
         }
-        p.edit().putStringSet("pass_" + m, pass).putString("rev_" + m, rev.toString()).apply();
+        p.edit().putStringSet("pass_" + m, pass).putString("rev_" + m, rev.toString())
+                .putString("again_" + m, again.toString()).apply();
     }
 
     /** 새 세트를 짠다: 복습할 것 2개까지 먼저, 나머지는 아직 통과하지 않은 새 문제(별 많은 순). */
@@ -234,11 +264,24 @@ public class CardWidget extends AppWidgetProvider {
         Set<String> pass = passed(p, m);
         final JSONObject rev = reviews(p, m);
         long today = today();
+        // 오늘 틀린 것 가운데 2세트가 지난 것. 어제 것은 버린다.
+        final JSONObject again = again(p, m);
+        List<String> old = new ArrayList<>();
+        for (java.util.Iterator<String> it = again.keys(); it.hasNext(); ) {
+            String k = it.next();
+            JSONArray g = again.optJSONArray(k);
+            if (g == null || g.optLong(0) != today) old.add(k);
+        }
+        for (String k : old) again.remove(k);
+        int dn = doneToday(p, m);
+        List<Integer> retry = new ArrayList<>();
         List<Integer> due = new ArrayList<>();
         List<Integer> waiting = new ArrayList<>();
         List<Integer> fresh = new ArrayList<>();
         for (int i : pool) {
             String k = keyOf(a.optJSONObject(i), pick);
+            JSONArray g = again.optJSONArray(k);
+            if (g != null && g.optInt(1) <= dn && rev.has(k) && dueDay(rev, k) > today) retry.add(i);
             if (rev.has(k)) {
                 if (dueDay(rev, k) <= today) due.add(i);
                 else waiting.add(i);
@@ -247,7 +290,7 @@ public class CardWidget extends AppWidgetProvider {
             }
         }
         boolean lap = false;
-        if (fresh.isEmpty() && due.isEmpty() && !pool.isEmpty()) {
+        if (fresh.isEmpty() && due.isEmpty() && retry.isEmpty() && !pool.isEmpty()) {
             if (waiting.size() < pool.size()) {
                 // 한 바퀴를 다 돌았다: 이 범위의 통과 기록을 지우고 처음부터 다시 낸다
                 for (int i : pool) {
@@ -266,13 +309,20 @@ public class CardWidget extends AppWidgetProvider {
         final long seed = seed(p) + (pick ? 1 : 0);
         Collections.shuffle(fresh, new Random(seed));
         Collections.sort(fresh, (x, y) -> Integer.compare(freq(a, y), freq(a, x)));
-        List<Integer> set = new ArrayList<>(due.subList(0, Math.min(REVIEWS_FIRST, due.size())));
+        Collections.sort(retry, (x, y) -> Integer.compare(
+                again.optJSONArray(keyOf(a.optJSONObject(x), pick)).optInt(1),
+                again.optJSONArray(keyOf(a.optJSONObject(y), pick)).optInt(1)));
+        // 앞자리 2개: 오늘 틀려서 다시 낼 것 먼저, 그다음 날짜가 된 복습
+        List<Integer> first = new ArrayList<>(retry);
+        for (int i : due) if (!first.contains(i)) first.add(i);
+        List<Integer> set = new ArrayList<>(first.subList(0, Math.min(REVIEWS_FIRST, first.size())));
         set.addAll(fresh);
-        if (due.size() > REVIEWS_FIRST) set.addAll(due.subList(REVIEWS_FIRST, due.size()));
+        if (first.size() > REVIEWS_FIRST) set.addAll(first.subList(REVIEWS_FIRST, first.size()));
         JSONArray keys = new JSONArray();
         for (int i = 0; i < Math.min(SET_SIZE, set.size()); i++) keys.put(keyOf(a.optJSONObject(set.get(i)), pick));
         SharedPreferences.Editor e = p.edit()
                 .putStringSet("pass_" + m, pass)
+                .putString("again_" + m, again.toString())
                 .putString("set_" + m, keys.toString())
                 .putInt("seti_" + m, 0)
                 .putInt("setok_" + m, 0)
@@ -323,6 +373,7 @@ public class CardWidget extends AppWidgetProvider {
         else e.putBoolean("shown", false);
         if (at >= setKeys(p, m).length()) {
             long today = today();
+            e.putLong("done_day_" + m, today).putInt("done_n_" + m, doneToday(p, m) + 1);
             e.putLong("sets_day", today).putInt("sets_n", (p.getLong("sets_day", 0L) == today ? p.getInt("sets_n", 0) : 0) + 1);
             long last = p.getLong("streak_day", 0L);
             if (last != today) {
@@ -595,7 +646,7 @@ public class CardWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.answer, stats(ctx, p, false));
             v.setTextColor(R.id.answer, ctx.getColor(R.color.sign));
             v.setViewVisibility(R.id.answer2, View.VISIBLE);
-            v.setTextViewText(R.id.answer2, "막힌 표현은 내일 다시 나옵니다.");
+            v.setTextViewText(R.id.answer2, "막힌 표현은 2세트 뒤와 내일 다시 나옵니다.");
             v.setTextViewText(R.id.c_text, done + "\n눌러서 한 세트 더");
             v.setTextColor(R.id.c_text, ctx.getColor(R.color.sign));
             v.setViewVisibility(R.id.btn_show, View.GONE);
@@ -668,7 +719,7 @@ public class CardWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.btn_say, View.GONE);
             v.setViewVisibility(R.id.btn_blind, View.GONE);
             v.setViewVisibility(R.id.result, View.VISIBLE);
-            v.setTextViewText(R.id.verdict, ok < n ? "틀린 " + (n - ok) + "개는 내일 다시 나옵니다." : "모두 통했습니다.");
+            v.setTextViewText(R.id.verdict, ok < n ? "틀린 " + (n - ok) + "개는 2세트 뒤와 내일 다시 나옵니다." : "모두 통했습니다.");
             v.setTextColor(R.id.verdict, ctx.getColor(R.color.ink));
             v.setTextViewText(R.id.btn_next, "한 세트 더");
             v.setOnClickPendingIntent(R.id.verdict, next);
@@ -718,7 +769,7 @@ public class CardWidget extends AppWidgetProvider {
         } else {
             v.setViewVisibility(R.id.result, View.VISIBLE);
             v.setOnClickPendingIntent(R.id.verdict, next);
-            v.setTextViewText(R.id.verdict, (good ? "통했다 · " : "안 통했다 · ") + why + (good ? "" : " 내일 다시 나옵니다."));
+            v.setTextViewText(R.id.verdict, (good ? "통했다 · " : "안 통했다 · ") + why + (good ? "" : " 2세트 뒤와 내일 다시 나옵니다."));
             v.setTextColor(R.id.verdict, ctx.getColor(good ? R.color.ok_text : R.color.no_text));
         }
     }
