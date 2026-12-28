@@ -148,7 +148,8 @@
       0,
       "표를 한 장 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Here it is."
    },
    {
     "said": "Look at the camera. Put your fingers on the scanner.",
@@ -238,7 +239,8 @@
       0,
       "너무 무겁다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Not much. Mostly cards."
    },
    {
     "said": "Okay. Can you open your bag, please?",
@@ -258,7 +260,8 @@
       0,
       "내 가방이라는 말만 했습니다."
      ]
-    ]
+    ],
+    "n": "Sure. Here you go."
    }
   ]
  },
@@ -369,7 +372,8 @@
       0,
       "나도 그렇다는 말입니다. 질문의 답이 아닙니다."
      ]
-    ]
+    ],
+    "n": "Yes, please."
    }
   ]
  },
@@ -396,7 +400,8 @@
       0,
       "갈 곳을 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "The Grand Hotel, please."
    },
    {
     "said": "It'll take about twenty minutes. Is that okay?",
@@ -416,7 +421,8 @@
       0,
       "내 나이가 스무 살이라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "That's fine."
    },
    {
     "said": "Here we are. That's eighteen dollars.",
@@ -436,7 +442,8 @@
       0,
       "고맙다는 말에 하는 대답입니다."
      ]
-    ]
+    ],
+    "n": "Can I pay by card?"
    },
    {
     "said": "Sure. Do you need a receipt?",
@@ -456,7 +463,8 @@
       0,
       "나도 그렇다는 말입니다. 질문의 답이 아닙니다."
      ]
-    ]
+    ],
+    "n": "Yes, please."
    }
   ]
  },
@@ -483,7 +491,8 @@
       0,
       "안부 인사에 하는 대답입니다."
      ]
-    ]
+    ],
+    "n": "To the airport, please."
    },
    {
     "said": "Which terminal?",
@@ -545,7 +554,8 @@
       0,
       "헤어질 때 하는 인사입니다."
      ]
-    ]
+    ],
+    "n": "Yes, the highway is fine."
    }
   ]
  },
@@ -684,7 +694,8 @@
       0,
       "확인했다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Room five oh two."
    },
    {
     "said": "Did you have anything from the minibar?",
@@ -725,7 +736,8 @@
       0,
       "방에 보관한다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, the same card is fine."
    },
    {
     "said": "All set. Can I help with anything else?",
@@ -745,7 +757,8 @@
       0,
       "된다는 말만 했습니다. 무엇인지 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "Could you hold my bags until three?"
    }
   ]
  },
@@ -772,7 +785,8 @@
       0,
       "무엇을 줄지 물었는데 '네'라고만 해서 주문이 안 됩니다."
      ]
-    ]
+    ],
+    "n": "Can I get an iced americano?"
    },
    {
     "said": "What size?",
@@ -813,7 +827,8 @@
       0,
       "둘 중 하나를 골라야 해서 다시 묻습니다."
      ]
-    ]
+    ],
+    "n": "Iced, please."
    },
    {
     "said": "For here or to go?",
@@ -833,7 +848,8 @@
       0,
       "크기가 아니라 매장인지 포장인지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "To go, please."
    },
    {
     "said": "Anything else?",
@@ -965,7 +981,8 @@
       0,
       "자기소개를 했습니다. 음료가 잘못 나왔다고 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "Excuse me, I ordered an americano."
    },
    {
     "said": "Oh, I'm so sorry. Was it hot or iced?",
@@ -985,7 +1002,8 @@
       0,
       "둘 중 하나를 골라야 해서 다시 묻습니다."
      ]
-    ]
+    ],
+    "n": "Iced, please."
    },
    {
     "said": "I'll make a new one right away. It'll take two minutes.",
@@ -1005,7 +1023,8 @@
       0,
       "내가 만들겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "No problem. I'll wait."
    },
    {
     "said": "Here's your iced americano. Sorry about that.",
@@ -1025,7 +1044,8 @@
       0,
       "고맙다는 말에 하는 대답입니다."
      ]
-    ]
+    ],
+    "n": "That's okay. Thank you."
    }
   ]
  },
@@ -1157,7 +1177,8 @@
       0,
       "좋아한다는 말입니다. 어떻게 구울지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Medium, please."
    },
    {
     "said": "How is everything?",
@@ -1205,7 +1226,8 @@
       0,
       "시각을 답했습니다. 인원수를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Table for two, please."
    },
    {
     "said": "Are you ready to order?",
@@ -1246,7 +1268,8 @@
       0,
       "좋아한다는 말입니다. 어떻게 구울지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Medium, please."
    },
    {
     "said": "Can I get you anything else?",
@@ -1315,7 +1338,8 @@
       0,
       "알겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "No, thanks. Just the check, please."
    },
    {
     "said": "Sure. Together or separate?",
@@ -1356,7 +1380,8 @@
       0,
       "식탁이 좋다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Okay. Here's my card."
    }
   ]
  },
@@ -1383,7 +1408,8 @@
       0,
       "전부 달라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Yes, I did. Thanks."
    },
    {
     "said": "Do you need a bag?",
@@ -1466,7 +1492,8 @@
       0,
       "물건을 건넬 때 하는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, please."
    }
   ]
  },
@@ -1493,7 +1520,8 @@
       0,
       "전부 달라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Yes, I did. Thanks."
    },
    {
     "said": "Do you need a bag?",
@@ -1513,7 +1541,8 @@
       0,
       "내 가방이라는 말입니다. 질문의 답이 아닙니다."
      ]
-    ]
+    ],
+    "n": "Yes, one bag, please."
    },
    {
     "said": "Do you have a membership card?",
@@ -1533,7 +1562,8 @@
       0,
       "배가 부르다는 말입니다."
      ]
-    ]
+    ],
+    "n": "No, I don't."
    },
    {
     "said": "Your total is twenty three dollars. You can tap your card here.",
@@ -1553,7 +1583,8 @@
       0,
       "처음 만났을 때 하는 인사입니다."
      ]
-    ]
+    ],
+    "n": "Okay. Can I get a receipt?"
    }
   ]
  },
@@ -1580,7 +1611,8 @@
       0,
       "무엇을 찾는지 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "Yes. Where is the milk?"
    },
    {
     "said": "It's in aisle five, next to the eggs.",
@@ -1600,7 +1632,8 @@
       0,
       "다음 사람을 부르는 말입니다."
      ]
-    ]
+    ],
+    "n": "Aisle five. Thanks."
    },
    {
     "said": "Are you looking for anything else?",
@@ -1641,7 +1674,8 @@
       0,
       "지금 달라는 말이 됩니다. 물건이 없다고 했습니다."
      ]
-    ]
+    ],
+    "n": "Okay. Thank you anyway."
    }
   ]
  },
@@ -1668,7 +1702,8 @@
       0,
       "내가 할 수 있다는 말입니다. 찾는 곳을 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "Yes. How do I get to the subway station?"
    },
    {
     "said": "Go straight and turn left at the bank.",
@@ -1688,7 +1723,8 @@
       0,
       "은행이 문을 닫았다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Left at the bank. Got it."
    },
    {
     "said": "It's about five minutes on foot.",
@@ -1729,7 +1765,8 @@
       0,
       "나도 그렇다는 말입니다. 질문의 답이 아닙니다."
      ]
-    ]
+    ],
+    "n": "No, I'm good. Thanks."
    }
   ]
  },
@@ -1756,7 +1793,8 @@
       0,
       "기다려 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Does this bus go to the museum?"
    },
    {
     "said": "No, you need the number ten. It stops across the street.",
@@ -1776,7 +1814,8 @@
       0,
       "10달러가 필요하다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Number ten, across the street. Got it."
    },
    {
     "said": "It comes every fifteen minutes.",
@@ -1796,7 +1835,8 @@
       0,
       "어디서 왔는지를 말했습니다."
      ]
-    ]
+    ],
+    "n": "Good. How many stops is it?"
    },
    {
     "said": "Just three stops. Get off at City Hall.",
@@ -1816,7 +1856,8 @@
       0,
       "표 세 장을 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "City Hall. Thank you so much."
    }
   ]
  },
@@ -1948,7 +1989,8 @@
       0,
       "이미 먹었다는 말입니다. 먹는 방법을 알려 준 것입니다."
      ]
-    ]
+    ],
+    "n": "One after each meal. Got it."
    },
    {
     "said": "You need a prescription for that.",
@@ -2017,7 +2059,8 @@
       0,
       "괜찮다는 말입니다. 증상을 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "I think I have a cold."
    },
    {
     "said": "What symptoms do you have?",
@@ -2058,7 +2101,8 @@
       0,
       "다섯 개를 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "No, I don't think so."
    },
    {
     "said": "Try this syrup. Take it twice a day.",
@@ -2078,7 +2122,8 @@
       0,
       "입어 보겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Twice a day. Got it."
    }
   ]
  },
@@ -2105,7 +2150,8 @@
       0,
       "상대가 할 말을 내가 했습니다."
      ]
-    ]
+    ],
+    "n": "The air conditioner isn't working."
    },
    {
     "said": "I'm sorry about that. What's your room number?",
@@ -2125,7 +2171,8 @@
       0,
       "내 방이라는 말입니다. 번호를 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "Room three oh five."
    },
    {
     "said": "I'll send someone up right away. Will you be in the room?",
@@ -2145,7 +2192,8 @@
       0,
       "룸서비스를 주문하는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, I'll be here."
    },
    {
     "said": "Okay. It should take about ten minutes.",
@@ -2165,7 +2213,8 @@
       0,
       "가져가라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Thank you. I'll wait."
    }
   ]
  },
@@ -2192,7 +2241,8 @@
       0,
       "찾았다는 말입니다."
      ]
-    ]
+    ],
+    "n": "I lost my bag."
    },
    {
     "said": "What does it look like?",
@@ -2233,7 +2283,8 @@
       0,
       "내가 갖고 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "On the subway, line two."
    },
    {
     "said": "Let me check. Can you write your phone number here?",
@@ -2253,7 +2304,8 @@
       0,
       "편지를 쓰겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Sure. Please call me if you find it."
    }
   ]
  },
@@ -2301,7 +2353,8 @@
       0,
       "나이를 답했습니다."
      ]
-    ]
+    ],
+    "n": "I'm from Korea."
    },
    {
     "said": "Is this your first time here?",
@@ -2475,7 +2528,8 @@
       0,
       "내가 그것을 한다는 말입니다."
      ]
-    ]
+    ],
+    "n": "I work in an office."
    },
    {
     "said": "Oh, cool. Are you here for work or vacation?",
@@ -2495,7 +2549,8 @@
       0,
       "열심히 일한다는 말입니다."
      ]
-    ]
+    ],
+    "n": "I'm on vacation, just for a week."
    },
    {
     "said": "Nice. Have you tried the local food yet?",
@@ -2515,7 +2570,8 @@
       0,
       "내가 이곳 사람이 아니라는 말입니다. 음식을 먹어 봤는지 물었습니다."
      ]
-    ]
+    ],
+    "n": "Not yet. What do you recommend?"
    }
   ]
  },
@@ -2654,7 +2710,8 @@
       0,
       "내가 도울 수 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. I have a connecting flight."
    },
    {
     "said": "Can I see your boarding pass?",
@@ -2674,7 +2731,8 @@
       0,
       "통과했다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Here you are."
    },
    {
     "said": "You're at gate C five. You need to take the shuttle train.",
@@ -2694,7 +2752,8 @@
       0,
       "열차 다섯 대로 알아들었습니다. 게이트 번호입니다."
      ]
-    ]
+    ],
+    "n": "Where do I take the train?"
    },
    {
     "said": "Go down the escalator and follow the signs.",
@@ -2714,7 +2773,8 @@
       0,
       "여기에 서명하라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Down the escalator. Thank you."
    }
   ]
  },
@@ -2762,7 +2822,8 @@
       0,
       "둘 중 하나를 골라야 해서 다시 묻습니다."
      ]
-    ]
+    ],
+    "n": "One way, please."
    },
    {
     "said": "That's three dollars.",
@@ -2803,7 +2864,8 @@
       0,
       "사는 곳을 말했습니다. leaves는 '떠난다'는 뜻입니다."
      ]
-    ]
+    ],
+    "n": "Platform two. Thanks!"
    }
   ]
  },
@@ -2830,7 +2892,8 @@
       0,
       "두 장을 달라는 말입니다. 갈 곳을 물었습니다."
      ]
-    ]
+    ],
+    "n": "Does this bus go downtown?"
    },
    {
     "said": "Yes, it does. That's two fifty.",
@@ -2850,7 +2913,8 @@
       0,
       "맞다는 말만 했습니다. 요금을 내야 합니다."
      ]
-    ]
+    ],
+    "n": "Can I pay by card?"
    },
    {
     "said": "Sure, just tap it here.",
@@ -2870,7 +2934,8 @@
       0,
       "여기 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Okay. Can you tell me when we get there?"
    },
    {
     "said": "No problem. It's the fifth stop.",
@@ -2890,7 +2955,8 @@
       0,
       "표 다섯 장이라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "The fifth stop. Thank you."
    }
   ]
  },
@@ -2917,7 +2983,8 @@
       0,
       "도와 달라는 뜻이 되어 직원이 계속 따라옵니다."
      ]
-    ]
+    ],
+    "n": "I'm just looking, thanks."
    },
    {
     "said": "What size do you wear?",
@@ -3007,7 +3074,8 @@
       0,
       "뜻이 전달되지 않습니다."
      ]
-    ]
+    ],
+    "n": "Yes. I'm looking for a jacket."
    },
    {
     "said": "What size do you wear?",
@@ -3048,7 +3116,8 @@
       0,
       "기계를 켜 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Where is the fitting room?"
    },
    {
     "said": "How does it fit?",
@@ -3068,7 +3137,8 @@
       0,
       "결제 방법을 답했습니다."
      ]
-    ]
+    ],
+    "n": "It's a little big. Do you have a smaller one?"
    }
   ]
  },
@@ -3095,7 +3165,8 @@
       0,
       "오늘이 좋다는 말입니다."
      ]
-    ]
+    ],
+    "n": "I'd like to exchange this shirt."
    },
    {
     "said": "Sure. Is there something wrong with it?",
@@ -3136,7 +3207,8 @@
       0,
       "요리법이 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, here it is."
    },
    {
     "said": "Thanks. What size would you like instead?",
@@ -3156,7 +3228,8 @@
       0,
       "치수가 마음에 든다는 말입니다."
      ]
-    ]
+    ],
+    "n": "A large, please."
    }
   ]
  },
@@ -3274,7 +3347,8 @@
       0,
       "너무 많다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Two adults, please."
    },
    {
     "said": "Would you like an audio guide?",
@@ -3336,7 +3410,8 @@
       0,
       "문을 닫아 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Okay. Where is the entrance?"
    }
   ]
  },
@@ -3363,7 +3438,8 @@
       0,
       "내 사진이라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Of course. Where should I stand?"
    },
    {
     "said": "Right there is good. Can you get the tower in the back?",
@@ -3383,7 +3459,8 @@
       0,
       "돌아오겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Okay. Say cheese!"
    },
    {
     "said": "Did it come out okay?",
@@ -3403,7 +3480,8 @@
       0,
       "나오라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Take a look."
    },
    {
     "said": "It's perfect, thank you! Do you want us to take one of you?",
@@ -3423,7 +3501,8 @@
       0,
       "하나 가져가라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, please. Here's my phone."
    }
   ]
  },
@@ -3513,7 +3592,8 @@
       0,
       "처음 만났을 때 하는 인사입니다. 이름을 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "It's Kim."
    },
    {
     "said": "Could you spell that?",
@@ -3603,7 +3683,8 @@
       0,
       "책을 달라는 말입니다. 여기서 book은 '예약하다'입니다."
      ]
-    ]
+    ],
+    "n": "I'd like to make a reservation."
    },
    {
     "said": "Sure. For what day and time?",
@@ -3623,7 +3704,8 @@
       0,
       "즐거웠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Tomorrow at seven."
    },
    {
     "said": "And how many people?",
@@ -3664,7 +3746,8 @@
       0,
       "처음 만났을 때 하는 인사입니다. 이름을 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "It's Kim."
    }
   ]
  },
@@ -3691,7 +3774,8 @@
       0,
       "인사만 했습니다. 용건을 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "I'd like to change my reservation."
    },
    {
     "said": "Of course. What name is it under?",
@@ -3711,7 +3795,8 @@
       0,
       "이름이 좋다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Kim, for tonight at seven."
    },
    {
     "said": "Got it. What time would you like instead?",
@@ -3731,7 +3816,8 @@
       0,
       "원한다는 말만 했습니다. 몇 시인지 말해야 합니다."
      ]
-    ]
+    ],
+    "n": "Eight o'clock, if possible."
    },
    {
     "said": "Eight is fine. Still four people?",
@@ -3751,7 +3837,8 @@
       0,
       "시각을 답했습니다. 인원수를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Actually, five people now."
    }
   ]
  },
@@ -3799,7 +3886,8 @@
       0,
       "있다고만 했습니다. 어느 돈인지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Korean won."
    },
    {
     "said": "How much would you like to exchange?",
@@ -3819,7 +3907,8 @@
       0,
       "너무 많다는 말입니다."
      ]
-    ]
+    ],
+    "n": "All of this, please."
    },
    {
     "said": "Can I see your passport?",
@@ -3860,7 +3949,8 @@
       0,
       "지폐를 좋아한다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Small bills, please."
    }
   ]
  },
@@ -3887,7 +3977,8 @@
       0,
       "내가 할 수 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "The ATM took my card."
    },
    {
     "said": "Oh no. Which machine was it?",
@@ -3907,7 +3998,8 @@
       0,
       "상대의 질문을 되물었습니다."
      ]
-    ]
+    ],
+    "n": "The one by the door."
    },
    {
     "said": "Okay. Can I see some ID?",
@@ -3927,7 +4019,8 @@
       0,
       "생각이 있다는 말입니다. ID는 '신분증'입니다."
      ]
-    ]
+    ],
+    "n": "Here's my passport."
    },
    {
     "said": "Thank you. It'll take about ten minutes to get it out.",
@@ -3947,7 +4040,8 @@
       0,
       "카드 열 장이라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Okay. I'll wait here."
    }
   ]
  },
@@ -3974,7 +4068,8 @@
       0,
       "진료를 거절하는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "No. Can I see a doctor today?"
    },
    {
     "said": "Do you have insurance?",
@@ -4036,7 +4131,8 @@
       0,
       "좋아 보인다는 말입니다."
      ]
-    ]
+    ],
+    "n": "I have a fever."
    },
    {
     "said": "How long have you had it?",
@@ -4119,7 +4215,8 @@
       0,
       "구독해 달라는 말입니다. prescription은 '처방전'입니다."
      ]
-    ]
+    ],
+    "n": "Okay. Thank you."
    }
   ]
  },
@@ -4146,7 +4243,8 @@
       0,
       "교통수단을 답했습니다. 온 이유를 물었습니다."
      ]
-    ]
+    ],
+    "n": "I have a stomachache."
    },
    {
     "said": "When did it start?",
@@ -4166,7 +4264,8 @@
       0,
       "내가 시작했다는 말입니다."
      ]
-    ]
+    ],
+    "n": "This morning."
    },
    {
     "said": "Did you eat anything unusual?",
@@ -4186,7 +4285,8 @@
       0,
       "배가 고프지 않다는 말입니다."
      ]
-    ]
+    ],
+    "n": "I had seafood last night."
    },
    {
     "said": "I'll give you some medicine. Drink lots of water.",
@@ -4206,7 +4306,8 @@
       0,
       "술을 안 마신다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Thank you, doctor."
    }
   ]
  },
@@ -4233,7 +4334,8 @@
       0,
       "움직이지 말라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, just last week. I'm Minsu."
    },
    {
     "said": "Nice to meet you. I'm Sarah, from next door.",
@@ -4253,7 +4355,8 @@
       0,
       "문 밖에 누구냐고 묻는 말입니다."
      ]
-    ]
+    ],
+    "n": "Nice to meet you too, Sarah."
    },
    {
     "said": "How do you like the neighborhood?",
@@ -4273,7 +4376,8 @@
       0,
       "하고 싶다는 말입니다. 느낌을 물었습니다."
      ]
-    ]
+    ],
+    "n": "It's quiet. I like it."
    },
    {
     "said": "Let me know if you need anything.",
@@ -4321,7 +4425,8 @@
       0,
       "안부 인사에 하는 대답입니다."
      ]
-    ]
+    ],
+    "n": "Hi, this is Minsu, your tenant."
    },
    {
     "said": "Oh, hi. Is everything all right?",
@@ -4341,7 +4446,8 @@
       0,
       "괜찮다고 해서 문제를 알리지 못했습니다."
      ]
-    ]
+    ],
+    "n": "No. The kitchen sink is leaking."
    },
    {
     "said": "Oh no. Is it a lot of water?",
@@ -4361,7 +4467,8 @@
       0,
       "물을 좋아한다는 말입니다."
      ]
-    ]
+    ],
+    "n": "No, just a little."
    },
    {
     "said": "Okay. I'll send a plumber tomorrow morning.",
@@ -4451,7 +4558,8 @@
       0,
       "뜻이 전달되지 않습니다."
      ]
-    ]
+    ],
+    "n": "Sure, I'll send it today."
    },
    {
     "said": "When can you finish it?",
@@ -4562,7 +4670,8 @@
       0,
       "처음 만났을 때 하는 인사입니다."
      ]
-    ]
+    ],
+    "n": "Sure. What's up?"
    },
    {
     "said": "Can you send me the sales report?",
@@ -4582,7 +4691,8 @@
       0,
       "안 좋은 소식을 들었을 때 하는 말입니다."
      ]
-    ]
+    ],
+    "n": "Sure, I'll send it now."
    },
    {
     "said": "Thanks. When can you finish the slides?",
@@ -4623,7 +4733,8 @@
       0,
       "안부 인사에 하는 대답입니다."
      ]
-    ]
+    ],
+    "n": "Yes, I'll be there."
    }
   ]
  },
@@ -4650,7 +4761,8 @@
       0,
       "어제 이사했다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Sure. What time?"
    },
    {
     "said": "How about two in the afternoon?",
@@ -4670,7 +4782,8 @@
       0,
       "오후 인사입니다."
      ]
-    ]
+    ],
+    "n": "Two works for me."
    },
    {
     "said": "Great. Should I book the meeting room?",
@@ -4690,7 +4803,8 @@
       0,
       "방이 크다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, please. Thank you."
    },
    {
     "said": "Done. I'll send you a new invite.",
@@ -4710,7 +4824,8 @@
       0,
       "새것이라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Thanks. See you tomorrow."
    }
   ]
  },
@@ -4737,7 +4852,8 @@
       0,
       "상대가 한 말을 따라 했습니다."
      ]
-    ]
+    ],
+    "n": "My friend is hurt. We need an ambulance."
    },
    {
     "said": "Where are you now?",
@@ -4757,7 +4873,8 @@
       0,
       "지금이라고만 했습니다. 어디인지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "At Central Park, near the main gate."
    },
    {
     "said": "Is your friend awake?",
@@ -4777,7 +4894,8 @@
       0,
       "친구가 맞다는 말만 했습니다. 의식이 있는지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Yes, but he can't walk."
    },
    {
     "said": "Help is on the way. Stay on the line.",
@@ -4797,7 +4915,8 @@
       0,
       "말도 안 된다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Okay. I'll stay on the line."
    }
   ]
  },
@@ -4824,7 +4943,8 @@
       0,
       "상대가 한 말을 따라 했습니다."
      ]
-    ]
+    ],
+    "n": "No. I think I hurt my ankle."
    },
    {
     "said": "Can you stand up?",
@@ -4865,7 +4985,8 @@
       0,
       "하나 갖고 싶다는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Yes, please. It really hurts."
    },
    {
     "said": "Okay. They're coming. Is there someone I can call for you?",
@@ -4885,7 +5006,8 @@
       0,
       "나에게 전화하라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Please call my friend."
    }
   ]
  },
@@ -4933,7 +5055,8 @@
       0,
       "둘 다 좋다는 말입니다. 하나를 골라야 합니다."
      ]
-    ]
+    ],
+    "n": "Chicken, please."
    },
    {
     "said": "Anything to drink?",
@@ -4974,7 +5097,8 @@
       0,
       "해 보겠다는 말입니다. tray는 '쟁반'입니다."
      ]
-    ]
+    ],
+    "n": "Yes, I'm done. Thanks."
    }
   ]
  },
@@ -5001,7 +5125,8 @@
       0,
       "둘 다 좋다는 말입니다. 하나를 골라야 합니다."
      ]
-    ]
+    ],
+    "n": "Chicken, please."
    },
    {
     "said": "And something to drink?",
@@ -5021,7 +5146,8 @@
       0,
       "무엇을 마실지 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "Orange juice, please."
    },
    {
     "said": "Here you are. Careful, it's hot.",
@@ -5041,7 +5167,8 @@
       0,
       "상대가 한 말을 따라 했습니다."
      ]
-    ]
+    ],
+    "n": "Thank you."
    },
    {
     "said": "Are you finished? Can I take your tray?",
@@ -5061,7 +5188,8 @@
       0,
       "해 보겠다는 말입니다. tray는 '쟁반'입니다."
      ]
-    ]
+    ],
+    "n": "Yes, I'm done. Thanks."
    }
   ]
  },
@@ -5088,7 +5216,8 @@
       0,
       "나중에 전화하겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Can I get a blanket?"
    },
    {
     "said": "Of course. Anything else?",
@@ -5108,7 +5237,8 @@
       0,
       "무엇이든이라고 해서 무엇을 줄지 알 수 없습니다."
      ]
-    ]
+    ],
+    "n": "And some water, please."
    },
    {
     "said": "Here you go. We'll be landing in about an hour.",
@@ -5128,7 +5258,8 @@
       0,
       "영어를 배운다는 말입니다. landing은 '착륙'입니다."
      ]
-    ]
+    ],
+    "n": "Thanks. Is the flight on time?"
    },
    {
     "said": "Yes, we're right on schedule.",
@@ -5148,7 +5279,8 @@
       0,
       "내 일정이 바쁘다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Great. Thank you."
    }
   ]
  },
@@ -5217,7 +5349,8 @@
       0,
       "내가 만든다는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "No, medium is fine."
    },
    {
     "said": "Any sauce?",
@@ -5349,7 +5482,8 @@
       0,
       "내가 여기 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "No, the fries are missing."
    },
    {
     "said": "Oh, sorry! Let me get that. Do you need ketchup?",
@@ -5369,7 +5503,8 @@
       0,
       "나중에 따라오라는 말입니다. ketchup은 '케첩'입니다."
      ]
-    ]
+    ],
+    "n": "Yes, two, please."
    },
    {
     "said": "Here are your fries and ketchup. Anything else?",
@@ -5389,7 +5524,8 @@
       0,
       "뜻이 전달되지 않습니다."
      ]
-    ]
+    ],
+    "n": "Can I get some napkins?"
    }
   ]
  },
@@ -5416,7 +5552,8 @@
       0,
       "가지러 간다는 건지 배달인지 엇갈립니다."
      ]
-    ]
+    ],
+    "n": "Delivery, please."
    },
    {
     "said": "What would you like to order?",
@@ -5520,7 +5657,8 @@
       0,
       "지금 주문하겠다는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Yes, that's me. Thank you."
    }
   ]
  },
@@ -5547,7 +5685,8 @@
       0,
       "가지러 올지 배달인지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Delivery, please."
    },
    {
     "said": "What would you like to order?",
@@ -5588,7 +5727,8 @@
       0,
       "된다는 말만 했습니다. 주소를 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "It's twelve Main Street."
    },
    {
     "said": "Okay. It'll be about thirty minutes.",
@@ -5636,7 +5776,8 @@
       0,
       "내가 늦었다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Hi, I'm calling about my order. It's late."
    },
    {
     "said": "I'm sorry. Can I have your name or order number?",
@@ -5677,7 +5818,8 @@
       0,
       "피자 다섯 판이라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Okay. How long will it take?"
    },
    {
     "said": "About ten more minutes. Sorry for the wait.",
@@ -5697,7 +5839,8 @@
       0,
       "피자 열 판을 더 달라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "That's fine. Thank you."
    }
   ]
  },
@@ -5745,7 +5888,8 @@
       0,
       "둘을 섞어 말해 다시 묻습니다."
      ]
-    ]
+    ],
+    "n": "Draft, please."
    },
    {
     "said": "Can I see your ID?",
@@ -5786,7 +5930,8 @@
       0,
       "여는 시간을 답했습니다."
      ]
-    ]
+    ],
+    "n": "No, I'll pay now."
    },
    {
     "said": "Another one?",
@@ -5855,7 +6000,8 @@
       0,
       "건배할 때 하는 말입니다. 아직 주문 전입니다."
      ]
-    ]
+    ],
+    "n": "Can I get a beer?"
    },
    {
     "said": "Draft or bottle?",
@@ -5875,7 +6021,8 @@
       0,
       "온도를 답했습니다. 생맥주인지 병맥주인지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Draft, please."
    },
    {
     "said": "Do you want to open a tab?",
@@ -5895,7 +6042,8 @@
       0,
       "여는 시간을 답했습니다."
      ]
-    ]
+    ],
+    "n": "No, I'll pay now."
    },
    {
     "said": "That's seven dollars.",
@@ -5915,7 +6063,8 @@
       0,
       "배가 부르다는 말입니다. 값을 말했습니다."
      ]
-    ]
+    ],
+    "n": "Here you go. Keep the change."
    }
   ]
  },
@@ -5963,7 +6112,8 @@
       0,
       "무엇을 원하는지 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "Some fries, please."
    },
    {
     "said": "Last call is in ten minutes, by the way.",
@@ -5983,7 +6133,8 @@
       0,
       "10분을 달라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Okay. Can I get the check?"
    },
    {
     "said": "Sure. It's twenty two dollars.",
@@ -6003,7 +6154,8 @@
       0,
       "내 나이가 스물둘이라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Here's my card."
    }
   ]
  },
@@ -6051,7 +6203,8 @@
       0,
       "전에 돈을 냈다는 말로 들립니다."
      ]
-    ]
+    ],
+    "n": "Prepaid, please."
    },
    {
     "said": "How much data do you need?",
@@ -6071,7 +6224,8 @@
       0,
       "얼마나 필요한지 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "Ten gigs is enough."
    },
    {
     "said": "Is your phone unlocked?",
@@ -6112,7 +6266,8 @@
       0,
       "계정 이름을 답한 셈입니다. 신분증을 보여 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Here's my passport."
    },
    {
     "said": "Do you want me to set it up?",
@@ -6132,7 +6287,8 @@
       0,
       "화나지 않았다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, please. Thank you."
    }
   ]
  },
@@ -6159,7 +6315,8 @@
       0,
       "내가 할 수 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "I'd like to buy a SIM card."
    },
    {
     "said": "How long are you staying?",
@@ -6200,7 +6357,8 @@
       0,
       "내 나이가 스무 살이라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Okay, I'll take it."
    },
    {
     "said": "Do you want me to set it up for you?",
@@ -6220,7 +6378,8 @@
       0,
       "화나지 않았다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, please. Thank you."
    }
   ]
  },
@@ -6247,7 +6406,8 @@
       0,
       "전부 달라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "No. The data isn't working."
    },
    {
     "said": "Let me see. Did you restart your phone?",
@@ -6267,7 +6427,8 @@
       0,
       "어제 시작했다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, twice."
    },
    {
     "said": "Okay. Can I change a setting on your phone?",
@@ -6287,7 +6448,8 @@
       0,
       "내 휴대폰이라는 말만 했습니다."
      ]
-    ]
+    ],
+    "n": "Sure. Go ahead."
    },
    {
     "said": "There. Try it now.",
@@ -6307,7 +6469,8 @@
       0,
       "지금 달라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "It works. Thank you so much."
    }
   ]
  },
@@ -6397,7 +6560,8 @@
       0,
       "주유소에서 가득 넣어 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, full coverage, please."
    },
    {
     "said": "Where are you returning the car?",
@@ -6466,7 +6630,8 @@
       0,
       "원한다는 말만 했습니다."
      ]
-    ]
+    ],
+    "n": "Fill it up, please."
    },
    {
     "said": "Regular or premium?",
@@ -6486,7 +6651,8 @@
       0,
       "여기 자주 온다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Regular, please."
    },
    {
     "said": "Okay. Do you want your windows cleaned?",
@@ -6506,7 +6672,8 @@
       0,
       "깨끗하다는 말만 했습니다. 닦을지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "No, thanks. I'm good."
    },
    {
     "said": "All done. That's forty five dollars.",
@@ -6526,7 +6693,8 @@
       0,
       "내가 끝났다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Here you go. Can I get a receipt?"
    }
   ]
  },
@@ -6574,7 +6742,8 @@
       0,
       "된다는 말만 했습니다. 이름을 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "I'm Minsu Kim."
    },
    {
     "said": "Please sign in here.",
@@ -6727,7 +6896,8 @@
       0,
       "무슨 일로 왔는지 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "I have a meeting with Mr. Brown."
    },
    {
     "said": "May I have your name, please?",
@@ -6747,7 +6917,8 @@
       0,
       "된다는 말만 했습니다. 이름을 말하지 않았습니다."
      ]
-    ]
+    ],
+    "n": "I'm Minsu Kim."
    },
    {
     "said": "Thank you. Do you have an appointment?",
@@ -6767,7 +6938,8 @@
       0,
       "출신을 답했습니다. 약속이 있는지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "Yes, at ten."
    },
    {
     "said": "Please have a seat. He'll be right down.",
@@ -6787,7 +6959,8 @@
       0,
       "내가 내려간다는 말입니다. 그 사람이 내려옵니다."
      ]
-    ]
+    ],
+    "n": "Thank you. I'll wait here."
    }
   ]
  },
@@ -6814,7 +6987,8 @@
       0,
       "안부 인사에 하는 대답입니다."
      ]
-    ]
+    ],
+    "n": "Nice to meet you. I'm Minsu Kim."
    },
    {
     "said": "Did you have any trouble finding us?",
@@ -6834,7 +7008,8 @@
       0,
       "달라는 말입니다. 찾기 어려웠는지를 물었습니다."
      ]
-    ]
+    ],
+    "n": "No, it was easy."
    },
    {
     "said": "Would you like some coffee or water?",
@@ -6854,7 +7029,8 @@
       0,
       "내가 아니라는 말입니다. 질문과 맞지 않습니다."
      ]
-    ]
+    ],
+    "n": "Water would be great."
    },
    {
     "said": "Shall we get started?",
@@ -6874,7 +7050,8 @@
       0,
       "배가 몹시 고프다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, let's begin."
    }
   ]
  },
@@ -6901,7 +7078,8 @@
       0,
       "오늘이라고만 했습니다. 무엇을 보내는지 물었습니다."
      ]
-    ]
+    ],
+    "n": "This package to Korea."
    },
    {
     "said": "What's inside?",
@@ -6963,7 +7141,8 @@
       0,
       "내가 보통이라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Standard is fine."
    },
    {
     "said": "Please fill out this customs form.",
@@ -7032,7 +7211,8 @@
       0,
       "오늘이라고만 했습니다. 무엇을 보내는지 물었습니다."
      ]
-    ]
+    ],
+    "n": "This package to Korea."
    },
    {
     "said": "What's inside?",
@@ -7052,7 +7232,8 @@
       0,
       "뜻이 전달되지 않습니다."
      ]
-    ]
+    ],
+    "n": "Clothes and snacks."
    },
    {
     "said": "Regular or express?",
@@ -7072,7 +7253,8 @@
       0,
       "커피를 주문하는 말입니다."
      ]
-    ]
+    ],
+    "n": "Regular, please. How long does it take?"
    },
    {
     "said": "About ten days. That'll be forty dollars.",
@@ -7092,7 +7274,8 @@
       0,
       "소포 열 개라는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "Okay. Card, please."
    }
   ]
  },
@@ -7119,7 +7302,8 @@
       0,
       "나를 데리러 오라는 말입니다."
      ]
-    ]
+    ],
+    "n": "I'm here to pick up a package."
    },
    {
     "said": "Do you have the notice slip?",
@@ -7160,7 +7344,8 @@
       0,
       "사진을 찍지 말라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Is a passport okay?"
    },
    {
     "said": "Perfect. Please sign here.",
@@ -7180,7 +7365,8 @@
       0,
       "표지판이라는 말입니다. 여기서 sign은 '서명하다'입니다."
      ]
-    ]
+    ],
+    "n": "Sure. Right here?"
    }
   ]
  },
@@ -7207,7 +7393,8 @@
       0,
       "떨어뜨렸다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Dropping off. Two shirts."
    },
    {
     "said": "Any stains?",
@@ -7297,7 +7484,8 @@
       0,
       "떨어뜨렸다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Dropping off. Two shirts."
    },
    {
     "said": "Any stains I should know about?",
@@ -7338,7 +7526,8 @@
       0,
       "튀겨 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Can I get them by Thursday?"
    },
    {
     "said": "Sure, Thursday after three. Here's your ticket.",
@@ -7358,7 +7547,8 @@
       0,
       "표를 한 장 달라는 말입니다. 여기서 ticket은 보관증입니다."
      ]
-    ]
+    ],
+    "n": "Thanks. See you Thursday."
    }
   ]
  },
@@ -7385,7 +7575,8 @@
       0,
       "일어났다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes. Here's my ticket."
    },
    {
     "said": "Two shirts, right? The coffee stain came out.",
@@ -7405,7 +7596,8 @@
       0,
       "내가 나가겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Oh, great. Thank you."
    },
    {
     "said": "That'll be twelve dollars.",
@@ -7425,7 +7617,8 @@
       0,
       "시각을 말했습니다. 값을 말한 것입니다."
      ]
-    ]
+    ],
+    "n": "Can I pay in cash?"
    },
    {
     "said": "Sure. Do you want them on hangers or folded?",
@@ -7445,7 +7638,8 @@
       0,
       "배가 고프다는 말입니다. hangers는 '옷걸이'입니다."
      ]
-    ]
+    ],
+    "n": "On hangers, please."
    }
   ]
  },
@@ -7472,7 +7666,8 @@
       0,
       "인원이 아니라 상영 시간을 물었습니다."
      ]
-    ]
+    ],
+    "n": "The seven thirty, please."
    },
    {
     "said": "Sorry, that one is sold out. Nine is available.",
@@ -7604,7 +7799,8 @@
       0,
       "알겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "The seven o'clock show, please."
    },
    {
     "said": "For how many?",
@@ -7645,7 +7841,8 @@
       0,
       "먹고 싶다는 말입니다."
      ]
-    ]
+    ],
+    "n": "In the middle, please."
    },
    {
     "said": "That's twenty four dollars. Would you like any popcorn?",
@@ -7693,7 +7890,8 @@
       0,
       "안부 인사에 하는 대답입니다."
      ]
-    ]
+    ],
+    "n": "Can I get a popcorn and a Coke?"
    },
    {
     "said": "What size popcorn?",
@@ -7713,7 +7911,8 @@
       0,
       "팝콘이라는 말만 했습니다."
      ]
-    ]
+    ],
+    "n": "Small, please."
    },
    {
     "said": "Salted or sweet?",
@@ -7733,7 +7932,8 @@
       0,
       "잘 자라는 인사입니다."
      ]
-    ]
+    ],
+    "n": "Salted, please."
    },
    {
     "said": "That's nine dollars. The show starts in five minutes.",
@@ -7753,7 +7953,8 @@
       0,
       "내가 시작하겠다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Thanks. Which way is screen three?"
    }
   ]
  },
@@ -7780,7 +7981,8 @@
       0,
       "내가 여기 있다는 말입니다."
      ]
-    ]
+    ],
+    "n": "No. Can I get a day pass?"
    },
    {
     "said": "Sure. It's ten dollars for the day.",
@@ -7800,7 +8002,8 @@
       0,
       "헤어질 때 하는 인사입니다."
      ]
-    ]
+    ],
+    "n": "Okay. Here's my card."
    },
    {
     "said": "Do you need a towel?",
@@ -7841,7 +8044,8 @@
       0,
       "너무 가깝다는 말입니다. 여기서 close는 '문을 닫는다'는 뜻입니다."
      ]
-    ]
+    ],
+    "n": "Got it. Thank you."
    }
   ]
  },
@@ -7868,7 +8072,8 @@
       0,
       "상대가 한 말을 따라 했습니다."
      ]
-    ]
+    ],
+    "n": "No, go ahead."
    },
    {
     "said": "Thanks. How many sets do you have left on the bench?",
@@ -7888,7 +8093,8 @@
       0,
       "왼쪽으로 돌라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Two more sets."
    },
    {
     "said": "No rush. Can I work in between your sets?",
@@ -7908,7 +8114,8 @@
       0,
       "2와 3 사이라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Sure, no problem."
    },
    {
     "said": "Thanks. By the way, do you know where the water fountain is?",
@@ -7928,7 +8135,8 @@
       0,
       "물을 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "It's next to the lockers."
    }
   ]
  },
@@ -7976,7 +8184,8 @@
       0,
       "쇼핑하러 간다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Just a trim, please."
    },
    {
     "said": "How much do you want off?",
@@ -8017,7 +8226,8 @@
       0,
       "비가 온다는 말입니다."
      ]
-    ]
+    ],
+    "n": "It's a little hot."
    },
    {
     "said": "How does it look?",
@@ -8037,7 +8247,8 @@
       0,
       "이것을 보라는 말입니다."
      ]
-    ]
+    ],
+    "n": "It looks great. Thank you."
    },
    {
     "said": "That's thirty dollars. Cash or card?",
@@ -8085,7 +8296,8 @@
       0,
       "쇼핑하러 간다는 말입니다."
      ]
-    ]
+    ],
+    "n": "Just a trim, please."
    },
    {
     "said": "How much do you want off?",
@@ -8105,7 +8317,8 @@
       0,
       "기계를 꺼 달라는 말입니다."
      ]
-    ]
+    ],
+    "n": "About an inch."
    },
    {
     "said": "Do you want me to wash it first?",
@@ -8125,7 +8338,8 @@
       0,
       "내가 첫 번째라는 말입니다."
      ]
-    ]
+    ],
+    "n": "Yes, please."
    },
    {
     "said": "All done. How does it look?",
@@ -8145,7 +8359,8 @@
       0,
       "이것을 보라는 말입니다."
      ]
-    ]
+    ],
+    "n": "It looks great. Thank you."
    }
   ]
  },
@@ -8172,7 +8387,8 @@
       0,
       "비가 온다는 말입니다."
      ]
-    ]
+    ],
+    "n": "It's a little hot."
    },
    {
     "said": "Sorry about that. How about now?",
@@ -8192,7 +8408,8 @@
       0,
       "나도 미안하다는 말입니다."
      ]
-    ]
+    ],
+    "n": "That's better. Thanks."
    },
    {
     "said": "Do you want any product in your hair?",
@@ -8212,7 +8429,8 @@
       0,
       "머리카락을 원한다는 말이 됩니다."
      ]
-    ]
+    ],
+    "n": "No, thanks. Just dry it."
    },
    {
     "said": "You're all set. You can pay at the front.",
@@ -8232,7 +8450,8 @@
       0,
       "뜻이 전달되지 않습니다."
      ]
-    ]
+    ],
+    "n": "Thank you. It looks great."
    }
   ]
  }

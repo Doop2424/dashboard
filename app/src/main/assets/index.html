@@ -147,6 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .heard{margin:10px 0 0;font-size:14px}
 .pill.tw{background:var(--sign);color:var(--sign-ink)}
 .note{margin:10px 0 0;font-size:13.5px;font-weight:700}
+.note.nat{font-weight:500;color:var(--muted)}
 </style>
   <div class="meta"><span class="gate" id="gate">GATE 01 · IMMIGRATION</span><span class="count" id="count">1 / 5</span></div>
   <div class="steps" id="steps" aria-hidden="true"></div>
@@ -570,7 +571,8 @@ function listen(cb){
   }catch(e){window.onHeard([],'마이크를 열지 못했습니다')}
 }
 // 정답을 본 뒤 참고로 보여 주는 현지인 표현 (판정에는 쓰지 않는다)
-const nativeHtml=n=>n?'<div class="ans nat"><div><small>현지인은 보통 (참고)</small><b>'+esc(fill(n))+'</b><div>'+sayBtn(n)+'</div></div></div>':'';
+// 선택지가 곧 현지 표현이면(n 이 정답과 같으면) 그렇다고만 알린다
+const nativeHtml=(n,right)=>!n?'':words(n).join(' ')===words(right||'').join(' ')?'<p class="note nat">현지인도 이렇게 말합니다.</p>':'<div class="ans nat"><div><small>현지인은 보통 (참고)</small><b>'+esc(fill(n))+'</b><div>'+sayBtn(n)+'</div></div></div>';
 const heardHtml=()=>st.hmsg?'<p class="heard" role="status">'+esc(st.hmsg)+'</p>':'';
 // 말하기: 들린 말 후보 가운데 하나라도 표현과 맞으면 통한 것
 function heardSpeak(alts,err){
@@ -740,7 +742,7 @@ function render(){
     h+='</div>';
     if(done){const o=it.o[st.pick];
       h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+(st.was?' '+esc(st.was):'')+'</p>'
-        +'<div>'+sayBtn((it.o.find(x=>x[1])||[''])[0],'대답 듣기')+'</div>'+nativeHtml(it.n)
+        +'<div>'+sayBtn((it.o.find(x=>x[1])||[''])[0],'대답 듣기')+'</div>'+nativeHtml(it.n,(it.o.find(x=>x[1])||[''])[0])
         +(st.unl?'<p class="note">이 장면의 돌발 상황이 열렸습니다.</p>':'')
         +'<button class="go" data-act="next">'+(st.i+1<n?'다음 문제':'세트 결과 보기')+'</button>'}
   }else if(st.mode==='talk'){
@@ -765,7 +767,7 @@ function render(){
     if(!noh&&!done&&canListen())h+='<div class="row"><button class="link" data-act="mic">'+(st.listen?'듣는 중입니다':'말로 대답하기')+'</button></div>'+heardHtml();
     if(done){const o=tn.o[st.pick];
       h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+(st.heard?' 들린 말: "'+esc(st.heard)+'"':'')+'</p>'
-        +'<div>'+sayBtn(rightOf(tn),'대답 듣기')+'</div>'+nativeHtml(tn.n)
+        +'<div>'+sayBtn(rightOf(tn),'대답 듣기')+'</div>'+nativeHtml(tn.n,rightOf(tn))
         +'<button class="go" data-act="next">'+(last?'대화 결과 보기':'대화 이어가기')+'</button>'}
   }else if(st.mode==='speak'){
     h=artHtml(it.s)+'<p class="hint">영어로 소리 내어 말해 보세요.</p><p class="situ">'+esc(it.q)+'</p>';
