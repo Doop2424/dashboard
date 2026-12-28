@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;white-space:nowrap;min-height:36px}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
-.tools{display:flex;justify-content:flex-end;min-height:0}
+.tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-height:0}
 .tog{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px 6px 34px;font-size:13px;min-height:34px;position:relative}
 .tog::before{content:"";position:absolute;left:8px;top:50%;width:20px;height:12px;margin-top:-6px;border-radius:999px;background:var(--line)}
 .tog::after{content:"";position:absolute;left:9px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--surface)}
@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="chip" data-act="scene" data-v="my" aria-pressed="false">내 표현</button>
     <button class="chip" data-act="scene" data-v="weak" id="chip-weak" aria-pressed="false">약한 표현</button>
   </div>
-  <div class="tools"><button class="tog" id="blind" data-act="blind" aria-pressed="false" hidden>글자 가리고 듣기</button></div>
+  <div class="tools"><button class="tog" id="noh" data-act="noh" aria-pressed="false" hidden>보기 가리고 대답</button><button class="tog" id="blind" data-act="blind" aria-pressed="false" hidden>글자 가리고 듣기</button></div>
 
 <style>
 .meta{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 8px;font-size:13px;color:var(--muted)}
@@ -427,7 +427,7 @@ function grade(mode,k,right){
   saveProg();
 }
 let me=Object.assign({name:'',job:''},obj(ls.get('sv-me',{})));
-let opt=Object.assign({blind:false,hap:0},obj(ls.get('sv-opt',{})));if(!(opt.hap>=0&&opt.hap<7))opt.hap=0;
+let opt=Object.assign({blind:false,noh:false,hap:0},obj(ls.get('sv-opt',{})));if(!(opt.hap>=0&&opt.hap<7))opt.hap=0;
 const fill=t=>{
   const n=String(me.name||'').trim(),j=String(me.job||'').trim();
   if(n)t=t.replace(/\bKim\b/g,n);
@@ -551,13 +551,13 @@ function heardTalk(alts,err){
   const tn=it.turns[st.turn];let best=-1,bs=0,ba='';
   alts.forEach(a=>tn.o.forEach((o,k)=>{const t=fill(o[0]);if(!passes(a,t))return;const sc=hitRate(a,t)+(o[1]?0.001:0)+words(t).length/100;if(sc>bs){bs=sc;best=k;ba=a}}));
   if(best>=0){st.heard=ba;st.hmsg='';answerTalk(best)}
-  else if(alts.length){st.hmsg='들린 말: "'+alts[0]+'". 보기 중 어느 것과도 맞지 않았습니다. 다시 말하거나 눌러서 골라 주세요.'}
+  else if(alts.length){st.hmsg='들린 말: "'+alts[0]+'". '+(opt.noh&&!st.open?'준비된 대답과 달랐습니다. 다시 말하거나 보기를 열어 확인해 보세요.':'보기 중 어느 것과도 맞지 않았습니다. 다시 말하거나 눌러서 골라 주세요.')}
   else{st.hmsg=(err||'소리가 들리지 않았습니다')+'. 다시 눌러 말해 보세요.'}
   render();
 }
 function answerTalk(k){
   const tn=TK[st.round[st.i]].turns[st.turn],right=!!tn.o[k][1];
-  st.pick=k;st.phase='done';if(right)st.tok++;buzz(right);
+  st.pick=k;st.phase='done';if(right)st.tok++;if(right&&opt.noh&&!st.open)st.nh=(st.nh||0)+1;buzz(right);
 }
 // phase: ask → done(고르기 답함) / shown(카드 표현 봄) → end, empty(낼 것이 없음)
 // 말하기: ask → spoke(말로 통함) / shown(표현 봄). 대화: 한 대화 안에서 turn 이 올라가며 ask ↔ done 을 되풀이한다
@@ -601,8 +601,8 @@ function newRound(){
   const first=retry.concat(due.filter(i=>!retry.includes(i)));
   st.round=first.slice(0,REVIEWS_FIRST).concat(fresh,first.slice(REVIEWS_FIRST)).slice(0,st.mode==='talk'?1:ROUND);
   }
-  st.i=0;st.score=0;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
-  st.turn=0;st.tok=0;st.heard='';st.hmsg='';st.listen=false;
+  st.i=0;st.score=0;st.pick=-1;st.peek=false;st.open=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
+  st.turn=0;st.tok=0;st.nh=0;st.heard='';st.hmsg='';st.listen=false;
   st.phase=st.round.length?'ask':'empty';
 }
 
@@ -638,6 +638,7 @@ function render(){
   $('m-talk').setAttribute('aria-pressed',st.mode==='talk');
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===st.scene));
   const bl=$('blind');bl.hidden=!((st.mode==='pick'||st.mode==='talk')&&hasVoice());bl.setAttribute('aria-pressed',!!opt.blind);
+  const nb=$('noh');nb.hidden=st.mode!=='talk';nb.setAttribute('aria-pressed',!!opt.noh);
   const S=src(),n=st.round.length,stage=$('stage');
   $('foot').textContent=footText();renderWeak();
   $('stat').textContent='고르기 '+P.length+'문제 · 카드 '+C.length+'장 · 대화 '+TK.length+'개';
@@ -657,7 +658,7 @@ function render(){
     const st3=starText();
     if(st.mode==='talk'){
       const tt=st.ttot||0,ok=st.tok>=tt;
-      stage.innerHTML='<div class="end"><div class="big">'+st.tok+' / '+tt+'</div><p>대화 완료 · 통한 대답</p>'
+      stage.innerHTML='<div class="end"><div class="big">'+st.tok+' / '+tt+'</div><p>대화 완료 · 통한 대답'+(opt.noh?' · 보기 없이 '+(st.nh||0)+'개':'')+'</p>'
         +'<p><b>'+esc(progText())+'</b></p>'
         +'<p>'+(ok?'모두 통했습니다. 이 대화는 통과입니다.':(st.scene==='weak'?'안 통한 대답이 있어 이 대화는 내일 다시 나옵니다.':'안 통한 대답이 있어 이 대화는 2세트 뒤에 한 번 더, 내일도 다시 나옵니다.'))+'</p></div>'
         +'<button class="go" data-act="again">다음 대화</button>';
@@ -696,11 +697,19 @@ function render(){
     h+=hide
       ?'<div class="said hid"><small>상대가 한 말</small><b>소리로만 듣고 골라 보세요.</b><div class="row">'+sayBtn(tn.said)+'<button class="link" data-act="peek">글자 보기</button></div></div>'
       :'<div class="said"><small>상대가 한 말</small>'+esc(tn.said)+'<div>'+sayBtn(tn.said)+'</div></div>';
+    const noh=opt.noh&&!done&&!st.open;
+    if(noh){
+      // 보기 없이 먼저 대답한다. 막히면 보기를 연다
+      h+='<p class="hint">보기 없이 먼저 대답해 보세요.</p>'
+        +(canListen()?'<button class="go" data-act="mic">'+(st.listen?'듣는 중입니다':st.hmsg?'다시 말하기':'말로 대답하기')+'</button>'+heardHtml():'<p class="hint">이 화면에서는 마이크를 쓸 수 없습니다. 속으로 대답한 뒤 보기를 열어 확인해 보세요.</p>')
+        +'<div class="row"><button class="link" data-act="open">보기 열기</button></div>';
+    }else{
     h+='<div class="opts">';
     st.order.forEach(k=>{const o=tn.o[k];let cls='opt';if(done&&o[1])cls+=' right';else if(done&&k===st.pick)cls+=' wrong';
       h+='<button class="'+cls+'" data-act="pick" data-v="'+k+'"'+(done?' disabled':'')+'>'+esc(fill(o[0]))+'</button>'});
     h+='</div>';
-    if(!done&&canListen())h+='<div class="row"><button class="link" data-act="mic">'+(st.listen?'듣는 중입니다':'말로 대답하기')+'</button></div>'+heardHtml();
+    }
+    if(!noh&&!done&&canListen())h+='<div class="row"><button class="link" data-act="mic">'+(st.listen?'듣는 중입니다':'말로 대답하기')+'</button></div>'+heardHtml();
     if(done){const o=tn.o[st.pick];
       h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+(st.heard?' 들린 말: "'+esc(st.heard)+'"':'')+'</p>'
         +'<div>'+sayBtn(rightOf(tn),'대답 듣기')+'</div>'
@@ -747,7 +756,7 @@ function renderWeak(){
 }
 const poolCount=m=>{const W=new Set(weakKeys(m));return m==='pick'?P.filter(p=>W.has(pk(p))).length:m==='talk'?TK.filter(k=>W.has(tkKey(k))).length:cards().filter(c=>W.has(c.q)).length};
 function advance(){
-  st.i++;st.pick=-1;st.peek=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
+  st.i++;st.pick=-1;st.peek=false;st.open=false;st.unl=false;st.was='';st.order=shuffle([0,1,2]);
   st.turn=0;st.heard='';st.hmsg='';st.listen=false;
   st.phase=st.i>=st.round.length?'end':'ask';
   if(st.phase==='end'){
@@ -800,6 +809,8 @@ document.addEventListener('click',e=>{
   else if(a==='again'){if(pending){const p=pending;pending=null;p();return}newRound()}
   else if(a==='blind'){opt.blind=!opt.blind;ls.set('sv-opt',opt);st.peek=false}
   else if(a==='peek')st.peek=true;
+  else if(a==='noh'){opt.noh=!opt.noh;ls.set('sv-opt',opt);st.open=false}
+  else if(a==='open'){st.open=true;st.hmsg=''}
   else if(a==='mic'){
     if(st.phase!=='ask'||st.listen)return;
     listen(st.mode==='talk'?heardTalk:heardSpeak);
@@ -807,7 +818,7 @@ document.addEventListener('click',e=>{
   else if(a==='pick'&&st.phase==='ask'&&st.mode==='talk'){st.heard='';st.hmsg='';answerTalk(+v)}
   else if(a==='next'&&st.mode==='talk'){
     const it=TK[st.round[st.i]];
-    if(st.turn+1<it.turns.length){st.turn++;st.pick=-1;st.peek=false;st.heard='';st.hmsg='';st.order=shuffle([0,1,2]);st.phase='ask'}
+    if(st.turn+1<it.turns.length){st.turn++;st.pick=-1;st.peek=false;st.open=false;st.heard='';st.hmsg='';st.order=shuffle([0,1,2]);st.phase='ask'}
     else{st.ttot=it.turns.length;const all=st.tok>=st.ttot;if(all)st.score++;grade('talk',tkKey(it),all);advance()}
   }
   else if(a==='pick'&&st.phase==='ask'){
