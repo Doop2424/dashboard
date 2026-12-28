@@ -31,33 +31,40 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .band{background:var(--band);color:var(--band-ink)}
-.band .wrap{padding-top:14px;padding-bottom:14px;display:flex;align-items:center;gap:12px}
-.plate{background:var(--sign);color:var(--sign-ink);font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.04em;line-height:1;padding:7px 9px 6px;border-radius:3px;flex:none}
+.band .wrap{padding-top:10px;padding-bottom:10px;display:flex;align-items:center;gap:10px}
+.plate{background:var(--sign);color:var(--sign-ink);font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.04em;line-height:1;padding:6px 8px 5px;border-radius:3px;flex:none}
 .band h1{font-size:17px;font-weight:700;margin:0;line-height:1.25}
-.band p{margin:0;font-size:12.5px;color:#B9BCC2}
+.today{margin:0 0 0 auto;display:flex;gap:12px;font-size:12.5px;color:#B9BCC2;font-variant-numeric:tabular-nums}
+.today b{color:var(--sign);font-weight:700;margin-left:3px}
 </style>
 <header class="band">
   <div class="wrap">
     <span class="plate" aria-hidden="true">EN</span>
-    <div>
-      <h1>생존영어 무음 모드</h1>
-      <p>말 못 하는 자리에서 1분. 문법은 안 봅니다. 통하면 성공.</p>
-    </div>
+    <h1>생존영어</h1>
+    <p class="today" id="today"></p>
   </div>
 </header>
 
 <style>
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.mode{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;min-height:58px}
-.mode b{display:block;font-size:16px}
-.mode span{font-size:12.5px;color:var(--muted)}
-.mode[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -4px 0 var(--sign)}
-.chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 8px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.mode{background:transparent;border:0;border-right:1.5px solid var(--line);padding:0 4px;text-align:center;min-height:46px}
+.mode:last-child{border-right:0}
+.mode b{display:block;font-size:15.5px;font-weight:500}
+.mode span{display:none}
+.mode[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:inset 0 -4px 0 var(--sign)}
+.mode[aria-pressed="true"] b{font-weight:700}
+.mdesc{margin:8px 2px 0;font-size:13px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scn{display:inline-flex;align-items:baseline;gap:7px;background:var(--surface);border:1.5px solid var(--ink);border-radius:999px;padding:6px 32px 6px 13px;min-height:36px;font-size:14px;position:relative}
+.scn small{font-size:12px;color:var(--muted)}
+.scn::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.scn[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
+.chips[hidden]{display:none}
 .chip{flex:none;background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;white-space:nowrap;min-height:36px}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
-.tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;min-height:0}
-.tog{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px 6px 34px;font-size:13px;min-height:34px;position:relative}
+.tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;min-height:0;margin-left:auto}
+.tog{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:6px 11px 6px 34px;font-size:13px;min-height:36px;position:relative}
 .tog::before{content:"";position:absolute;left:8px;top:50%;width:20px;height:12px;margin-top:-6px;border-radius:999px;background:var(--line)}
 .tog::after{content:"";position:absolute;left:9px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--surface)}
 .tog[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
@@ -71,22 +78,34 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="mode" id="m-speak" data-act="mode" data-v="speak" aria-pressed="false"><b>말하기</b><span>소리 내어 말하면 판정 · 마이크</span></button>
     <button class="mode" id="m-talk" data-act="mode" data-v="talk" aria-pressed="false"><b>대화</b><span>3~4번 주고받는 이어지는 대화</span></button>
   </div>
-  <div class="chips" id="chips" role="group" aria-label="장면 고르기">
+  <p class="mdesc" id="mdesc"></p>
+  <div class="bar">
+    <button class="scn" id="scn" data-act="scn" aria-expanded="false" aria-controls="chips"><small>상황</small><b id="scn-name">전체</b></button>
+    <div class="tools"><button class="tog" id="noh" data-act="noh" aria-pressed="false" aria-label="보기 가리고 대답" hidden>보기 가리기</button><button class="tog" id="blind" data-act="blind" aria-pressed="false" aria-label="글자 가리고 듣기" hidden>글자 가리기</button></div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="장면 고르기" hidden>
     <button class="chip" data-act="scene" data-v="all" aria-pressed="true">전체</button>
     <button class="chip" data-act="scene" data-v="my" aria-pressed="false">내 표현</button>
     <button class="chip" data-act="scene" data-v="weak" id="chip-weak" aria-pressed="false">약한 표현</button>
   </div>
-  <div class="tools"><button class="tog" id="noh" data-act="noh" aria-pressed="false" hidden>보기 가리고 대답</button><button class="tog" id="blind" data-act="blind" aria-pressed="false" hidden>글자 가리고 듣기</button></div>
 
 <style>
-.meta{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 8px;font-size:13px;color:var(--muted)}
-.gate{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.05em;color:var(--ink)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;font-size:13px;color:var(--muted)}
+.gate{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.05em;color:var(--ink)}
+.steps{display:flex;gap:4px;margin:0 0 8px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.d{background:var(--ink)}
+.steps i.c{background:var(--sign)}
+.pbar{height:6px;border-radius:3px;background:var(--line);margin-top:14px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.pbar[hidden]{display:none}
+.pbar+.foot{margin-top:6px}
 .count{font-variant-numeric:tabular-nums}
 .card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:18px 16px 16px}
 .art{width:100%;max-width:420px;margin:0 0 12px;border-radius:10px;background-repeat:no-repeat;background-size:100% 200%;image-rendering:pixelated;animation:artflip 1s step-end infinite}
 @keyframes artflip{0%{background-position:0 0}50%{background-position:0 100%}}
 @media (prefers-reduced-motion:reduce){.art{animation:none}}
-.situ{font-size:16.5px;font-weight:500;margin:0 0 12px;text-wrap:balance}
+.situ{font-size:16.5px;font-weight:500;margin:0 0 12px;word-break:keep-all}
 .said{border-left:4px solid var(--sign);padding:4px 0 4px 12px;margin:0 0 16px;font-size:19px;font-weight:700;line-height:1.35}
 .said small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:2px}
 .opts{display:grid;gap:8px}
@@ -98,10 +117,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill{display:inline-block;font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px;margin-right:6px}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
 .pill.no{background:var(--no-bg);color:var(--no)}
+.card>.go:last-child{position:sticky;bottom:12px;box-shadow:0 0 0 6px var(--surface)}
+.verdict,.hint,.foot,.me p{word-break:keep-all}
 .go{display:block;width:100%;margin-top:14px;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:14px;font-weight:700;font-size:16px;min-height:52px}
 .hint{color:var(--muted);font-size:14px;margin:0 0 4px}
 .ans{margin:14px 0 0;display:grid;gap:10px}
-.ans div{border-left:4px solid var(--sign);padding-left:12px}
+.ans>div{border-left:4px solid var(--sign);padding-left:12px}
 .ans small{display:block;font-size:12px;color:var(--muted)}
 .ans b{font-size:19px;line-height:1.35}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
@@ -126,6 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .note{margin:10px 0 0;font-size:13.5px;font-weight:700}
 </style>
   <div class="meta"><span class="gate" id="gate">GATE 01 · IMMIGRATION</span><span class="count" id="count">1 / 5</span></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
   <section class="card" id="stage" aria-live="polite">
     <p class="situ">입국심사관이 묻습니다.</p>
     <p class="said"><small>상대가 한 말</small>What's the purpose of your visit?</p>
@@ -135,16 +157,24 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button class="opt" disabled>My visit is Seoul.</button>
     </div>
   </section>
+  <div class="pbar" id="pbar" aria-hidden="true"><i></i></div>
   <p class="foot" id="foot">카드에서 '막혔다'로 표시한 표현은 이 휴대폰에 기억해 두었다가 다음에 먼저 나옵니다.</p>
   <p class="foot" id="voice" role="status"></p>
   <p class="foot" id="stat"></p>
 
 <style>
-.me{margin-top:18px;border-top:1.5px solid var(--line);padding-top:12px;font-size:14px}
+.me{border-top:1.5px solid var(--line);padding:10px 0;font-size:14px}
 .hap{display:grid;gap:6px}
 .hap button{font:inherit;font-size:15px;text-align:left;min-height:44px;padding:8px 12px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
 .hap button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
-.me summary{cursor:pointer;font-weight:700;min-height:32px}
+.more{margin:28px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.more+.me{margin-top:8px}
+.me{margin-top:0}
+.me summary{cursor:pointer;font-weight:700;min-height:32px;list-style:none;display:flex;align-items:center}
+.me summary::-webkit-details-marker{display:none}
+.me summary span{margin-left:6px;font-weight:500;color:var(--muted)}
+.me summary::after{content:"";margin-left:auto;margin-right:4px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+.me[open] summary::after{transform:rotate(-135deg)}
 .me p{margin:6px 0 10px;color:var(--muted);font-size:13px}
 .me label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
 .me textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;resize:vertical}
@@ -156,6 +186,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #my-msg{margin:8px 0 0;color:var(--ink)}
 .me input{display:block;width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
 </style>
+  <h2 class="more">내 표현과 설정</h2>
   <details class="me" id="weak-box">
     <summary id="weak-sum">약한 표현 목록</summary>
     <p>고르기, 카드, 말하기, 대화에서 틀리거나 막힌 표현을 한곳에 모았습니다. 복습에서 세 번 맞히면 빠집니다. 위의 '약한 표현'을 누르면 이것만 골라 연습합니다.</p>
@@ -621,7 +652,7 @@ function starText(){
 }
 
 function footText(){
-  const base=(st.lap?'한 바퀴를 다 돌아 처음부터 다시 냅니다. ':'')+progText()+'.';
+  const base=(st.lap?'한 바퀴를 다 돌아 처음부터 다시 냅니다. ':'')+progText().replace(/ · 오늘 .*$/,'')+'.';
   if(st.scene==='weak')return base+' 틀리거나 막힌 표현만 모아 연습합니다. 복습 날짜에 세 번 맞히면 여기서 빠집니다.';
   if(st.mode==='card')return base+' 막힌 표현만 다음 날 다시 나옵니다.';
   if(st.mode==='speak')return base+' 말로 통하면 통과입니다. 막힌 표현은 2세트 뒤와 다음 날 다시 나옵니다.';
@@ -641,6 +672,19 @@ function render(){
   const nb=$('noh');nb.hidden=st.mode!=='talk';nb.setAttribute('aria-pressed',!!opt.noh);
   const S=src(),n=st.round.length,stage=$('stage');
   $('foot').textContent=footText();renderWeak();
+  {
+    const t0=today(),s0=prog.sets.d===t0?prog.sets.n:0,k0=prog.streak.d===t0||prog.streak.d===t0-1?prog.streak.n:0;
+    $('today').innerHTML='<span>오늘<b>'+s0+'세트</b></span><span>연속<b>'+k0+'일</b></span>';
+    const mb=$('m-'+st.mode).querySelector('span');$('mdesc').textContent=mb?mb.textContent:'';
+    const sx=SC.find(x=>x[0]===st.scene);$('scn-name').textContent=st.scene==='all'?'전체':st.scene==='my'?'내 표현':st.scene==='weak'?'약한 표현':sx?sx[1]:'전체';
+    // 세트 진행: 끝낸 칸은 검정, 지금 칸은 노랑
+    const tk=st.mode==='talk'&&S[st.round[st.i]]&&st.phase!=='end'&&st.phase!=='empty';
+    const tot=st.phase==='empty'?0:tk?S[st.round[st.i]].turns.length:n,cur=st.phase==='end'?tot:tk?st.turn:st.i;
+    let sh='';for(let i=0;i<tot;i++)sh+='<i class="'+(i<cur?'d':i===cur?'c':'')+'"></i>';$('steps').innerHTML=sh;
+    // 통과 막대
+    const pb=$('pbar'),ids=poolIds();pb.hidden=st.scene==='weak'||!ids.length;
+    if(!pb.hidden)pb.firstElementChild.style.width=Math.round(ids.filter(i=>prog[st.mode].pass.includes(keyAt(i))).length/ids.length*100)+'%';
+  }
   $('stat').textContent='고르기 '+P.length+'문제 · 카드 '+C.length+'장 · 대화 '+TK.length+'개';
   if(st.phase==='empty'){
     $('gate').textContent=st.scene==='my'?'MY LIST':st.scene==='weak'?'WEAK':'GATE';$('count').textContent='0 / 0';
@@ -692,7 +736,7 @@ function render(){
         +'<button class="go" data-act="next">'+(st.i+1<n?'다음 문제':'세트 결과 보기')+'</button>'}
   }else if(st.mode==='talk'){
     const tn=it.turns[st.turn],done=st.phase==='done',hide=opt.blind&&canSay(tn.said)&&!done&&!st.peek,last=st.turn+1>=it.turns.length;
-    h=artHtml(it.s)+'<p class="situ">'+esc(it.q)+'</p>';
+    h=(st.turn?'':artHtml(it.s))+'<p class="situ">'+esc(it.q)+'</p>';
     if(st.turn>0)h+='<div class="log">'+it.turns.slice(0,st.turn).map(x=>'<p><b>상대</b>'+esc(x.said)+'</p><p><b>나</b>'+esc(fill(rightOf(x)))+'</p>').join('')+'</div>';
     h+=hide
       ?'<div class="said hid"><small>상대가 한 말</small><b>소리로만 듣고 골라 보세요.</b><div class="row">'+sayBtn(tn.said)+'<button class="link" data-act="peek">글자 보기</button></div></div>'
@@ -803,9 +847,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a==='say'){say(b.dataset.t);return}
+  if(a==='scn'){const c=$('chips');c.hidden=!c.hidden;b.setAttribute('aria-expanded',String(!c.hidden));return}
   if(a==='hap'){opt.hap=+v;ls.set('sv-opt',opt);renderHap();buzzOk(opt.hap);return}
   if(a==='mode'){if(st.mode===v)return;st.mode=v;newRound()}
-  else if(a==='scene'){st.scene=v;newRound()}
+  else if(a==='scene'){st.scene=v;newRound();$('chips').hidden=true;$('scn').setAttribute('aria-expanded','false')}
   else if(a==='again'){if(pending){const p=pending;pending=null;p();return}newRound()}
   else if(a==='blind'){opt.blind=!opt.blind;ls.set('sv-opt',opt);st.peek=false}
   else if(a==='peek')st.peek=true;
