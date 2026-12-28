@@ -123,6 +123,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hint{color:var(--muted);font-size:14px;margin:0 0 4px}
 .ans{margin:14px 0 0;display:grid;gap:10px}
 .ans>div{border-left:4px solid var(--sign);padding-left:12px}
+.ans.nat>div{border-left-color:var(--line)}
+.ans.nat b{font-size:16.5px}
 .ans small{display:block;font-size:12px;color:var(--muted)}
 .ans b{font-size:19px;line-height:1.35}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
@@ -351,7 +353,7 @@ function applyContent(cs,ps,ts){
   cs.concat(ps).forEach(x=>{const k=key(x);if(!names.includes(k))names.push(k);F[k]=Math.max(F[k]||0,x.f||0)});
   names.sort((a,b)=>F[b]-F[a]);
   SC=names.map(n=>{const p=n.split(' · ');return [n,p[0],p[1]||p[0],F[n]]});
-  P=ps.map(p=>({s:key(p),q:p.q,said:p.said,o:p.o,f:p.f||0,t:String(p.s).includes('돌발')?1:0}));
+  P=ps.map(p=>({s:key(p),q:p.q,said:p.said,o:p.o,n:p.n||'',f:p.f||0,t:String(p.s).includes('돌발')?1:0}));
   C=cs.map(c=>({s:key(c),q:c.q,a:c.a,n:c.n||'',f:c.f||0}));
   // 이어지는 대화: 주고받는 말이 하나라도 형식에 안 맞으면 그 대화는 뺀다
   const okTurn=x=>x&&typeof x.said==='string'&&x.said&&Array.isArray(x.o)&&x.o.length===3&&x.o.every(o=>Array.isArray(o)&&o[0])&&x.o.filter(o=>o[1]===1).length===1;
@@ -361,9 +363,9 @@ function applyContent(cs,ps,ts){
 // 녹음이 있는 문장: 상대의 말, 고르기의 통하는 대답, 카드 표현
 function indexKnown(){
   KNOWN=new Set();
-  P.forEach(p=>{KNOWN.add(p.said);p.o.forEach(o=>{if(o[1])KNOWN.add(o[0])})});
+  P.forEach(p=>{KNOWN.add(p.said);if(p.n)KNOWN.add(p.n);p.o.forEach(o=>{if(o[1])KNOWN.add(o[0])})});
   C.forEach(c=>{KNOWN.add(c.a);if(c.n)KNOWN.add(c.n)});
-  TK.forEach(t=>t.turns.forEach(p=>{KNOWN.add(p.said);p.o.forEach(o=>{if(o[1])KNOWN.add(o[0])})}));
+  TK.forEach(t=>t.turns.forEach(p=>{KNOWN.add(p.said);if(p.n)KNOWN.add(p.n);p.o.forEach(o=>{if(o[1])KNOWN.add(o[0])})}));
 }
 if(window.Android){try{applyContent(JSON.parse(Android.cards()),JSON.parse(Android.picks()),Android.talks?JSON.parse(Android.talks()):[])}catch(e){}}
 else if(WEB){try{const c=JSON.parse(localStorage.getItem('sv-content')||'null');if(c)applyContent(c.cards,c.picks,c.talks)}catch(e){}}
@@ -548,7 +550,10 @@ function hitRate(heard,target){
     ||(w.length>=5&&H.some(x=>x.length>=4&&near1(w,x)));
   return t.filter(hit).length/t.length;
 }
-const passes=(heard,target)=>{const n=words(target).filter(w=>!FILLER.has(w)).length||words(target).length;return hitRate(heard,target)>=(n<=2?1:0.7)};
+// yes 와 no 가 뒤바뀌면 뜻이 반대라서, 낱말이 많이 겹쳐도 통하지 않은 것으로 본다
+const YES=new Set(['yes','yeah','yep','sure']),NO=new Set(['no','nope','not']);
+const flips=(heard,target)=>{const h=words(heard),t=words(target),hy=h.some(w=>YES.has(w)),hn=h.some(w=>NO.has(w)),ty=t.some(w=>YES.has(w)),tn=t.some(w=>NO.has(w));return (ty&&!tn&&hn&&!hy)||(tn&&!ty&&hy&&!hn)};
+const passes=(heard,target)=>{if(flips(heard,target))return false;const n=words(target).filter(w=>!FILLER.has(w)).length||words(target).length;return hitRate(heard,target)>=(n<=2?1:0.7)};
 let heardCb=null;
 window.onHeard=(alts,err)=>{st.listen=false;const cb=heardCb;heardCb=null;if(cb)cb((Array.isArray(alts)?alts:[]).filter(x=>typeof x==='string'&&x.trim()),err||'')};
 function listen(cb){
@@ -564,6 +569,8 @@ function listen(cb){
     r.start();
   }catch(e){window.onHeard([],'마이크를 열지 못했습니다')}
 }
+// 정답을 본 뒤 참고로 보여 주는 현지인 표현 (판정에는 쓰지 않는다)
+const nativeHtml=n=>n?'<div class="ans nat"><div><small>현지인은 보통 (참고)</small><b>'+esc(fill(n))+'</b><div>'+sayBtn(n)+'</div></div></div>':'';
 const heardHtml=()=>st.hmsg?'<p class="heard" role="status">'+esc(st.hmsg)+'</p>':'';
 // 말하기: 들린 말 후보 가운데 하나라도 표현과 맞으면 통한 것
 function heardSpeak(alts,err){
@@ -733,7 +740,7 @@ function render(){
     h+='</div>';
     if(done){const o=it.o[st.pick];
       h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+(st.was?' '+esc(st.was):'')+'</p>'
-        +'<div>'+sayBtn((it.o.find(x=>x[1])||[''])[0],'대답 듣기')+'</div>'
+        +'<div>'+sayBtn((it.o.find(x=>x[1])||[''])[0],'대답 듣기')+'</div>'+nativeHtml(it.n)
         +(st.unl?'<p class="note">이 장면의 돌발 상황이 열렸습니다.</p>':'')
         +'<button class="go" data-act="next">'+(st.i+1<n?'다음 문제':'세트 결과 보기')+'</button>'}
   }else if(st.mode==='talk'){
@@ -758,7 +765,7 @@ function render(){
     if(!noh&&!done&&canListen())h+='<div class="row"><button class="link" data-act="mic">'+(st.listen?'듣는 중입니다':'말로 대답하기')+'</button></div>'+heardHtml();
     if(done){const o=tn.o[st.pick];
       h+='<p class="verdict"><span class="pill '+(o[1]?'ok':'no')+'">'+(o[1]?'통했다':'안 통했다')+'</span>'+esc(o[2])+(st.heard?' 들린 말: "'+esc(st.heard)+'"':'')+'</p>'
-        +'<div>'+sayBtn(rightOf(tn),'대답 듣기')+'</div>'
+        +'<div>'+sayBtn(rightOf(tn),'대답 듣기')+'</div>'+nativeHtml(tn.n)
         +'<button class="go" data-act="next">'+(last?'대화 결과 보기':'대화 이어가기')+'</button>'}
   }else if(st.mode==='speak'){
     h=artHtml(it.s)+'<p class="hint">영어로 소리 내어 말해 보세요.</p><p class="situ">'+esc(it.q)+'</p>';
@@ -782,7 +789,7 @@ function render(){
   }
   stage.innerHTML=h;
   if(WEB){
-    const want=st.mode==='pick'?[it.said,(it.o.find(x=>x[1])||[''])[0]]:st.mode==='talk'?[it.turns[st.turn].said,rightOf(it.turns[st.turn])]:[it.a,it.n];
+    const want=st.mode==='pick'?[it.said,(it.o.find(x=>x[1])||[''])[0],it.n]:st.mode==='talk'?[it.turns[st.turn].said,rightOf(it.turns[st.turn]),it.turns[st.turn].n]:[it.a,it.n];
     want.forEach(t=>{if(t&&KNOWN.has(t))fetchClip(t).catch(()=>{})});
   }
 }
