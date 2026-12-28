@@ -547,11 +547,9 @@ public class CardWidget extends AppWidgetProvider {
         return some.isEmpty() ? all : some;
     }
 
-    /** 빈도 별표. f가 3이면 ★★★, 없으면 빈칸. */
+    /** 별표는 보이지 않게 했다 (난이도로 오해됨). f 값은 자주 쓰는 문장을 먼저 내는 순서에만 쓴다. */
     static String stars(int f) {
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < Math.min(Math.max(f, 0), 3); i++) b.append('★');
-        return b.toString();
+        return "";
     }
 
     /** 위젯 왼쪽 위에 보이는 글: 별표, 장면 이름, 고를 수 있다는 표시. 별을 앞에 둬야 이름이 길어 잘려도 보인다. */

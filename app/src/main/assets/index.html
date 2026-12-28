@@ -398,7 +398,8 @@ function fetchClip(t){
   }
   return clipWait[t];
 }
-const star=f=>f?' '+'★'.repeat(Math.min(f,3)):'';
+// 별표는 화면에 보이지 않는다 (난이도로 오해됨). f 값은 자주 쓰는 문장을 먼저 내는 순서에만 쓴다
+const star=f=>'';
 const ROUND=5,$=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -602,7 +603,7 @@ const weakKeys=m=>m==='pick'?Object.keys(prog.pick.rev):m==='talk'?Object.keys(p
 const WSEEN={};
 const poolIds=()=>{const S=src(),W=st.scene==='weak'?new Set(weakKeys(st.mode)):null;return S.map((_,i)=>i).filter(i=>(st.scene==='all'||(W?W.has(keyAt(i)):S[i].s===st.scene))&&(st.mode!=='pick'||!S[i].t||unlocked(S[i].s)))};
 
-// 새 세트(5개)를 짠다: 복습할 것 2개까지 먼저, 나머지는 아직 통과하지 않은 새 문제를 별 많은 순으로.
+// 새 세트(5개)를 짠다: 복습할 것 2개까지 먼저, 나머지는 아직 통과하지 않은 새 문제를 자주 쓰는 순으로.
 // 맞힌 문제는 한 바퀴가 끝날 때까지 다시 나오지 않는다.
 function newRound(){
   const S=src(),B=prog[st.mode],t=today(),ids=poolIds();
@@ -646,6 +647,7 @@ function progText(){
   return '통과 '+done+'/'+ids.length+(wait?' · 복습 대기 '+wait:'')+' · 오늘 '+sets+'세트 · 연속 '+streak+'일';
 }
 function starText(){
+  return '';
   if(st.scene==='weak')return '';
   const S=src(),B=prog[st.mode],ids=poolIds().filter(i=>S[i].f===3);
   return ids.length?'★★★ 문장 '+ids.filter(i=>B.pass.includes(keyAt(i))).length+'/'+ids.length+' 통과':'';

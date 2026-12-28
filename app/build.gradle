@@ -8,8 +8,8 @@ android {
         applicationId 'com.doop.survival'
         minSdk 29
         targetSdk 34
-        versionCode 23
-        versionName "3.3"
+        versionCode 24
+        versionName "3.4"
     }
     // 빌드할 때마다 서명이 같아야 덮어쓰기 설치가 됩니다. 개인용 앱이라 키를 저장소에 둡니다.
     signingConfigs {
