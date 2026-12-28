@@ -761,5 +761,248 @@
   "a": "Shampoo too?",
   "n": "Does that include a shampoo?",
   "f": 1
+ },
+ {
+  "s": "택시 · TAXI",
+  "q": "잔돈은 가지라고 한다",
+  "a": "Keep the change.",
+  "f": 2
+ },
+ {
+  "s": "택시 · TAXI",
+  "q": "트렁크를 열어 달라고 한다",
+  "a": "Trunk, please.",
+  "n": "Could you open the trunk?",
+  "f": 2
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "체크아웃 시간을 묻는다",
+  "a": "Checkout time?",
+  "n": "What time is checkout?",
+  "f": 2
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "수건을 더 달라고 한다",
+  "a": "More towels, please.",
+  "n": "Could I get some extra towels?",
+  "f": 2
+ },
+ {
+  "s": "숙소 · HOTEL",
+  "q": "택시를 불러 달라고 한다",
+  "a": "Taxi, please.",
+  "n": "Could you call me a taxi?",
+  "f": 2
+ },
+ {
+  "s": "카페 · CAFE",
+  "q": "와이파이 비밀번호를 묻는다",
+  "a": "Wi-Fi password?",
+  "n": "What's the Wi-Fi password?",
+  "f": 2
+ },
+ {
+  "s": "식당 · RESTAURANT",
+  "q": "주문할 시간을 조금 더 달라고 한다",
+  "a": "One more minute, please.",
+  "n": "Could we have a few more minutes?",
+  "f": 2
+ },
+ {
+  "s": "식당 · RESTAURANT",
+  "q": "남은 음식을 포장할 상자를 달라고 한다",
+  "a": "A box, please.",
+  "n": "Could I get a to-go box?",
+  "f": 2
+ },
+ {
+  "s": "길 찾기 · STREET",
+  "q": "이쪽이 맞는지 묻는다",
+  "a": "This way?",
+  "n": "Is it this way?",
+  "f": 2
+ },
+ {
+  "s": "문제 상황 · TROUBLE",
+  "q": "적어 달라고 부탁한다",
+  "a": "Write it, please.",
+  "n": "Could you write that down for me?",
+  "f": 2
+ },
+ {
+  "s": "문제 상황 · TROUBLE",
+  "q": "한국어 하는 사람이 있는지 묻는다",
+  "a": "Korean speaker?",
+  "n": "Is there anyone who speaks Korean?",
+  "f": 2
+ },
+ {
+  "s": "공항·환승 · AIRPORT",
+  "q": "비행기가 제시간에 뜨는지 묻는다",
+  "a": "On time?",
+  "n": "Is the flight on time?",
+  "f": 2
+ },
+ {
+  "s": "버스·지하철 · TRANSIT",
+  "q": "몇 정거장인지 묻는다",
+  "a": "How many stops?",
+  "n": "How many stops to City Hall?",
+  "f": 2
+ },
+ {
+  "s": "버스·지하철 · TRANSIT",
+  "q": "이 자리에 사람이 있는지 묻는다",
+  "a": "Is this seat taken?",
+  "f": 2
+ },
+ {
+  "s": "옷가게 · SHOPPING",
+  "q": "이걸로 사겠다고 한다",
+  "a": "I'll take this.",
+  "n": "I'll take this one.",
+  "f": 2
+ },
+ {
+  "s": "옷가게 · SHOPPING",
+  "q": "세금 환급이 되는지 묻는다",
+  "a": "Tax refund?",
+  "n": "Can I get a tax refund?",
+  "f": 2
+ },
+ {
+  "s": "관광지 · TICKETS",
+  "q": "한국어 지도가 있는지 묻는다",
+  "a": "Korean map?",
+  "n": "Do you have a map in Korean?",
+  "f": 2
+ },
+ {
+  "s": "전화 예약 · PHONE",
+  "q": "예약을 취소한다",
+  "a": "Cancel, please.",
+  "n": "I'd like to cancel my reservation.",
+  "f": 2
+ },
+ {
+  "s": "환전·ATM · MONEY",
+  "q": "오늘 환율을 묻는다",
+  "a": "Rate today?",
+  "n": "What's the exchange rate today?",
+  "f": 2
+ },
+ {
+  "s": "병원 · CLINIC",
+  "q": "보험 청구용 영수증을 달라고 한다",
+  "a": "Receipt for insurance, please.",
+  "n": "Could I get a receipt for my insurance?",
+  "f": 2
+ },
+ {
+  "s": "집·이웃 · HOME",
+  "q": "난방이 안 된다고 말한다",
+  "a": "Heater is broken.",
+  "n": "The heating isn't working.",
+  "f": 2
+ },
+ {
+  "s": "집·이웃 · HOME",
+  "q": "쓰레기를 어디에 버리는지 묻는다",
+  "a": "Trash? Where?",
+  "n": "Where do I put the trash?",
+  "f": 2
+ },
+ {
+  "s": "직장 · WORK",
+  "q": "잠깐 질문해도 되는지 묻는다",
+  "a": "Quick question.",
+  "n": "Can I ask you a quick question?",
+  "f": 2
+ },
+ {
+  "s": "직장 · WORK",
+  "q": "확인하고 알려 주겠다고 한다",
+  "a": "I'll check and tell you.",
+  "n": "Let me check and get back to you.",
+  "f": 2
+ },
+ {
+  "s": "긴급 상황 · EMERGENCY",
+  "q": "도와 달라고 외친다",
+  "a": "Help!",
+  "n": "Somebody help!",
+  "f": 2
+ },
+ {
+  "s": "긴급 상황 · EMERGENCY",
+  "q": "의사가 필요하다고 말한다",
+  "a": "Doctor, please.",
+  "n": "I need a doctor.",
+  "f": 2
+ },
+ {
+  "s": "비행기 안 · ON BOARD",
+  "q": "헤드폰이 안 된다고 말한다",
+  "a": "These don't work.",
+  "n": "My headphones aren't working.",
+  "f": 2
+ },
+ {
+  "s": "패스트푸드 · FAST FOOD",
+  "q": "음료를 리필해 달라고 한다",
+  "a": "Refill, please.",
+  "n": "Can I get a refill?",
+  "f": 2
+ },
+ {
+  "s": "술집·바 · BAR",
+  "q": "생맥주는 뭐가 있는지 묻는다",
+  "a": "What draft beer?",
+  "n": "What do you have on tap?",
+  "f": 2
+ },
+ {
+  "s": "술집·바 · BAR",
+  "q": "음식도 파는지 묻는다",
+  "a": "Food menu?",
+  "n": "Do you serve food?",
+  "f": 2
+ },
+ {
+  "s": "유심·통신 · SIM CARD",
+  "q": "통화도 포함인지 묻는다",
+  "a": "Calls too?",
+  "n": "Does it include calls?",
+  "f": 2
+ },
+ {
+  "s": "세탁소 · LAUNDRY",
+  "q": "셔츠 한 벌에 얼마인지 묻는다",
+  "a": "How much for a shirt?",
+  "n": "How much is it per shirt?",
+  "f": 2
+ },
+ {
+  "s": "영화관·공연 · SHOW",
+  "q": "내 자리에 앉은 사람에게 말한다",
+  "a": "I think this is my seat.",
+  "n": "Excuse me, I think this is my seat.",
+  "f": 2
+ },
+ {
+  "s": "헬스장 · GYM",
+  "q": "기구 사용법을 묻는다",
+  "a": "How do I use this?",
+  "n": "Could you show me how to use this?",
+  "f": 2
+ },
+ {
+  "s": "미용실 · HAIR SALON",
+  "q": "사진을 보여 주며 이렇게 해 달라고 한다",
+  "a": "Like this, please.",
+  "n": "Could you make it look like this?",
+  "f": 2
  }
 ]

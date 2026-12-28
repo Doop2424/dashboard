@@ -57,6 +57,8 @@ for i, p in enumerate(picks):
     todo.append((p["said"], VOICES[i % len(VOICES)]))
     # 통하는 대답(정답)도 내 목소리 역할의 음성으로 녹음한다
     todo.append((next(x[0] for x in p["o"] if x[1] == 1), "af_heart"))
+    if p.get("n"):
+        todo.append((p["n"], "af_heart"))
 for c in cards:
     todo.append((c["a"], "af_heart"))
     if c.get("n"):
@@ -66,6 +68,8 @@ for i, t in enumerate(talks):
     for p in t["turns"]:
         todo.append((p["said"], VOICES[i % len(VOICES)]))
         todo.append((next(x[0] for x in p["o"] if x[1] == 1), "af_heart"))
+        if p.get("n"):
+            todo.append((p["n"], "af_heart"))
 os.makedirs(CLIPS, exist_ok=True)
 missing = []
 for text, voice in todo:

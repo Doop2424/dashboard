@@ -118,6 +118,8 @@ final class Content {
                 out.add(turns.optJSONObject(k).optString("said"));
                 String right = rightAnswer(turns.optJSONObject(k));
                 if (!right.isEmpty()) out.add(right);
+                String natural = turns.optJSONObject(k).optString("n");
+                if (!natural.isEmpty()) out.add(natural);
             }
         }
         return out;
@@ -187,6 +189,8 @@ final class Content {
             texts.add(picks.optJSONObject(i).optString("said"));
             String right = rightAnswer(picks.optJSONObject(i));
             if (!right.isEmpty()) texts.add(right);
+            String pn = picks.optJSONObject(i).optString("n");
+            if (!pn.isEmpty()) texts.add(pn);
         }
         JSONArray cards = load(ctx, "cards.json");
         for (int i = 0; i < cards.length(); i++) {
@@ -237,6 +241,7 @@ final class Content {
         for (int i = 0; i < picks.length(); i++) {
             if (text.equals(picks.optJSONObject(i).optString("said"))) return true;
             if (text.equals(rightAnswer(picks.optJSONObject(i)))) return true;
+            if (text.equals(picks.optJSONObject(i).optString("n"))) return true;
         }
         JSONArray cards = load(ctx, "cards.json");
         for (int i = 0; i < cards.length(); i++) {
