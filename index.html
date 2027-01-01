@@ -145,6 +145,29 @@
   .ts .tshead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
   .ts .tshead b{color:var(--ink);font-weight:600}
   .ts .tshead a{margin-left:auto;color:var(--blue);text-decoration:none;font-size:12px}
+  .ts .tshead .gcbtn{font-size:11.5px;padding:2px 8px}
+  .gcov{position:fixed;inset:0;background:rgba(10,14,20,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+  .gcbox{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:8px;width:min(880px,100%);
+         box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:calc(100vh - 80px)}
+  .gchd{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule2);font-weight:700}
+  .gchd .ver{font-family:var(--mono);font-size:10px;color:var(--ink3);font-weight:400}
+  .gchd .sp{flex:1}
+  .gcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule2);font-size:12.5px}
+  .gcbar input,.gcbar select,.gccfg input{border:1px solid var(--rule2);border-radius:var(--r);padding:5px 8px;background:var(--soft);color:var(--ink)}
+  .gccfg{padding:10px 16px;border-bottom:1px solid var(--rule2);font-size:12px;line-height:1.6;background:var(--soft)}
+  .gccfg input{width:min(520px,100%)}
+  .gcbody{flex:1;overflow:auto;padding:6px 16px}
+  .gcbody table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .gcbody th,.gcbody td{border-bottom:1px solid var(--rule2);padding:5px 6px;text-align:left}
+  .gcbody th{font-size:11px;color:var(--ink3);font-weight:600;position:sticky;top:0;background:var(--paper)}
+  .gcbody td.dt{font-family:var(--mono);white-space:nowrap;width:110px}
+  .gcbody select{border:1px solid var(--rule2);border-radius:var(--r);padding:2px 4px;background:var(--soft);color:var(--ink)}
+  .gcbody select.need{border-color:var(--tick);color:var(--tick)}
+  .gcbody .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .gcft{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--rule2);font-size:12px}
+  .gcft .st{flex:1;color:var(--ink3)}
+  .gcprog{height:4px;background:var(--rule2);border-radius:2px;overflow:hidden;margin-top:4px}
+  .gcprog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
   .ts .tshead a:hover{text-decoration:underline}
   .ts table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11.5px}
   .ts th,.ts td{border:1px solid var(--rule2);height:24px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}
@@ -401,7 +424,7 @@
 
 <header>
   <span class="today" id="today"></span>
-  <span class="ver" id="ver" title="대시보드 버전 — v1.4: 카테고리 구역 좌우 배치 · v1.3: 유틸리티 카테고리 구역·등록정보 수정 · v1.2: PC 프로그램을 명령어 한 줄(옵션 포함)로 등록 · v1.1: PC 프로그램 실행, 위·아래 순서 이동"></span>
+  <span class="ver" id="ver" title="대시보드 버전 — v1.5: 팀 일정 → 구글 캘린더 반영 버튼 · v1.4: 카테고리 구역 좌우 배치 · v1.3: 유틸리티 카테고리 구역·등록정보 수정 · v1.2: PC 프로그램을 명령어 한 줄(옵션 포함)로 등록 · v1.1: PC 프로그램 실행, 위·아래 순서 이동"></span>
   <span class="sp"></span>
   <span class="sync" id="sync"></span>
   <span class="who" id="who"></span>
@@ -474,7 +497,7 @@ const SCHEDULE_URL = "https://doop2424.github.io/team-schedule/";
 // 유틸리티 런처 링크. 같은 저장소 파일은 상대경로, 다른 저장소는 전체 주소.
 // 처음 한 번만 쓰이는 기본 목록. 이후에는 위젯에서 직접 추가·삭제하며,
 // 그 내용이 계정에 저장된다.
-const DASH_VERSION = 'v1.4';
+const DASH_VERSION = 'v1.5';
 // PC 프로그램 실행 연결(DoopRun) 설치 파일 — 같은 GitHub Pages 저장소의 pc-launcher 폴더
 const PC_SETUP_URL = 'pc-launcher/DoopRun-Setup-v1.1.zip';
 const TOOLS_DEFAULT = [
@@ -1780,7 +1803,8 @@ function renderTeamSched(){
   return `<div class="ts">
     <div class="tshead"><button class="cnav" data-ts="-1">&lsaquo;</button><b>${wk[0]} ~ ${wk[6]}</b><button class="cnav" data-ts="1">&rsaquo;</button>
       ${off ? '<button class="cnav" data-ts="0">이번 주</button>' : ''}
-      <a href="${SCHEDULE_URL}" target="_blank" rel="noopener">일정표 열기 · 편집 · 엑셀</a></div>
+      <a href="${SCHEDULE_URL}" target="_blank" rel="noopener">일정표 열기 · 편집 · 엑셀</a>
+      <button class="cnav gcbtn" id="gcOpen" title="내 확정 일정을 구글 캘린더에 반영합니다 (기간 선택 → 미리보기 → 반영)">&#128197; 캘린더 반영</button></div>
     <div style="flex:1;overflow:auto"><table><tr><th class="nm">인원</th>${wk.map((ds, i) =>
       `<th class="${ds === tstr ? 'today' : ''}">${ds.slice(5)} (${WD[i]})</th>`).join('')}</tr>${rows}</table></div></div>`;
 }
@@ -1790,6 +1814,220 @@ grid.addEventListener('click', e => {
   localStorage.setItem('dash.tsWeek', v === 0 ? 0 : Number(localStorage.getItem('dash.tsWeek') || 0) + v);
   refreshWidget('teamsched');
 });
+
+/* ── 팀 일정 → 구글 캘린더 반영 ─────────────────────────────
+   audit-schedule-sync 스킬과 같은 규칙: 본인 확정 일정만 09:00~18:00, 제목 뒤 동료 약칭 (강,용),
+   반영 전 기간 안의 '#감사일정표' 태그 일정만 지우고 새로 넣는다(개인 일정은 건드리지 않음). */
+const GC_VER = 'v1.0';
+const GC_MARK = '#감사일정표';
+const GC_COLOR = {'내부회계':'10','감사':'11','XBRL':'9','보고서':'5','연결':'3','PA':'2','교육':'1','기타':'7','휴일':'6'};
+const GC_HEX = {'1':'#7986CB','2':'#33B679','3':'#8E24AA','5':'#F6BF26','6':'#F4511E','7':'#039BE5','9':'#3F51B5','10':'#0B8043','11':'#D50000'};
+const GC_KEYWORDS = {'교육':['교육'],'내부회계':['설계평가','운영평가','내부회계','RCM'],'XBRL':['XBRL'],'보고서':['보고서'],
+  '연결':['연결'],'PA':['PA'],'감사':['감사','검토','조서열람','실사','조회서']};
+const GC_EXC_BASE = {'한중엔시에스-설계평가 및 XBRL':'내부회계','세원물산_초도감사/설계평가':'감사','보고서/XBRL':'XBRL',
+  '보고서/XBRL 등':'XBRL','세원연결PA':'PA','XBRL 교육':'교육','비씨엔씨-봄 워크샵':'기타','면접&와이제이링크(확정)':'기타',
+  '지엠비코리아':'감사','지엠비코리아(확정)':'감사','대구교통공사(미확정)':'PA','대구교통 PA':'PA','티플랙스':'감사',
+  '티플랙스(확정)':'감사','세원정공 초도':'감사','와이제이링크(1118호)':'기타'};
+const GC_ABBR = {'홍계영':'홍','강명석':'강','김용식':'용','김경미':'경','김경민':'경','서민석':'서','이민영':'민','김지현':'지',
+  '장주이':'장','허영조':'허','이용규':'규','석건희':'석','조연우':'조','최효영':'효','김가연':'가','김기업':'업','윤지인':'윤'};
+const GC_RETIRED = new Set(['류주형','전우성']);
+const GC_HOLIDAYS = new Set(['신정','새해','설날','추석','대체공휴일','삼일절','3.1절','어린이날','부처님오신날','석가탄신일','현충일',
+  '광복절','개천절','한글날','성탄절','크리스마스','근로자의날','근로자의 날','제헌절','창립기념일','지방선거','설연휴','추석연휴']);
+let gcalCfg = {};             // worklogs/{uid}.gcal = {clientId, exceptions:{제목:카테고리}}
+let gcToken = null, gcTokenExp = 0, gcRows = [], gcBusy = false;
+
+function gcClassify(t){
+  if(GC_HOLIDAYS.has(t)) return '휴일';
+  const ex = Object.assign({}, GC_EXC_BASE, gcalCfg.exceptions || {});
+  if(ex[t]) return ex[t];
+  const up = t.toUpperCase();
+  const hits = Object.keys(GC_KEYWORDS).filter(c => GC_KEYWORDS[c].some(k => up.includes(k.toUpperCase())));
+  return hits.length === 1 ? hits[0] : null;
+}
+function gcSaveCfg(){
+  if(!canSave('캘린더 설정')) return;
+  setDoc(doc(db,'worklogs',uid), {gcal: gcalCfg, ...writer('gcal')}, {merge:true}).catch(e => toast('캘린더 설정 저장 실패: ' + e.code));
+}
+// 본인 일정 → 이벤트 목록 (스킬의 parse 와 같은 규칙)
+function gcBuild(me, from, to){
+  const ev = (ts && ts.events) || {}, hol = (ts && ts.holidays) || {};
+  const agenda = {};                                   // date|title -> [이름]
+  Object.entries(ev).forEach(([ds, row]) => Object.entries(row || {}).forEach(([nm, t]) => {
+    t = String(t || '').trim(); if(!t) return;
+    const k = ds + '|' + t; agenda[k] = agenda[k] || [];
+    if(!GC_RETIRED.has(nm)) agenda[k].push(nm);
+  }));
+  const seen = [...new Set(Object.values(agenda).flat())].sort();
+  const abbr = {}, taken = new Set();
+  seen.forEach(n => {
+    let a = GC_ABBR[n];
+    if(!a || taken.has(a)){ a = [...n].find(ch => !taken.has(ch)) || n; }
+    abbr[n] = a; taken.add(a);
+  });
+  const rows = [];
+  for(let ds = from; ds <= to; ds = dstr(new Date(new Date(ds + 'T00:00:00').getTime() + 86400000))){
+    let t = String(((ev[ds] || {})[me]) || '').trim(), holiday = false;
+    if(!t && hol[ds]){ t = String(hol[ds]).trim(); holiday = true; }
+    if(!t) continue;
+    const others = (holiday || GC_HOLIDAYS.has(t)) ? [] : (agenda[ds + '|' + t] || []).filter(n => n !== me).map(n => abbr[n]);
+    const cat = holiday ? '휴일' : gcClassify(t);
+    rows.push({ds, raw:t, summary: others.length ? `${t}(${others.join(',')})` : t, cat, auto:cat});
+  }
+  return rows;
+}
+function gcStatus(msg, pct){
+  const s = document.getElementById('gcSt'), b = document.getElementById('gcPr');
+  if(s) s.textContent = msg;
+  if(b && pct != null) b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+function gcMonthRange(){
+  const t = new Date(), a = new Date(t.getFullYear(), t.getMonth(), 1), b = new Date(t.getFullYear(), t.getMonth() + 1, 0);
+  return [dstr(a), dstr(b)];
+}
+function gcOpen(){
+  if(!ts || !(ts.members || []).length){ toast('팀 일정이 아직 없습니다.'); return; }
+  const [f, t] = gcMonthRange();
+  const me = localStorage.getItem('sch.me') || ((ts.members || []).includes('홍두표') ? '홍두표' : (ts.members || [])[0]);
+  const ov = document.createElement('div'); ov.className = 'gcov'; ov.id = 'gcOv';
+  ov.innerHTML = `<div class="gcbox">
+    <div class="gchd">&#128197; 구글 캘린더 반영 <span class="ver">${GC_VER}</span><span class="sp"></span>
+      <button class="cnav" id="gcCfgBtn" title="구글 연결(OAuth 클라이언트 ID) 설정">설정</button>
+      <button class="cnav" id="gcClose" title="닫기">&#10005;</button></div>
+    <div class="gccfg${gcalCfg.clientId ? ' hide' : ''}" id="gcCfg">
+      <b>처음 한 번: 구글 OAuth 클라이언트 ID</b> — Google Cloud에서 만든 「웹 애플리케이션」 클라이언트 ID를 붙여넣으세요.<br>
+      <input id="gcCid" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${esc(gcalCfg.clientId || '')}" title="OAuth 2.0 클라이언트 ID">
+      <button class="ebtn" id="gcCidSave" title="클라이언트 ID 저장">저장</button></div>
+    <div class="gcbar">
+      <label title="캘린더에 넣을 사람 (본인)">이름 <select id="gcMe">${(ts.members || []).map(m => `<option${m === me ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+      <label title="반영 시작일">기간 <input type="date" id="gcFrom" value="${f}"></label> ~
+      <input type="date" id="gcTo" value="${t}" title="반영 종료일">
+      <button class="ebtn" id="gcPrev" title="해당 기간의 내 일정을 표로 미리 봅니다">미리보기</button>
+      <span class="note" style="color:var(--ink3)">확정 일정만 반영 · 09:00~18:00 · 제목 뒤 동료 약칭</span></div>
+    <div class="gcbody" id="gcBody"><div class="empty">기간을 고르고 「미리보기」를 누르세요.</div></div>
+    <div class="gcft"><div class="st"><span id="gcSt">대기 중</span><div class="gcprog"><i id="gcPr"></i></div></div>
+      <button class="ebtn" id="gcIcs" title="미리보기 내용을 .ics 파일로 내려받습니다 (백업용)">.ics 내려받기</button>
+      <button class="ebtn" id="gcRun" title="기간 안의 #감사일정표 일정을 지우고 새로 넣습니다" style="font-weight:700">캘린더 반영</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', gcClick);
+  ov.addEventListener('change', e => {
+    if(e.target.dataset.gcCat != null){
+      const r = gcRows[+e.target.dataset.gcCat]; r.cat = e.target.value || null;
+      e.target.classList.toggle('need', !r.cat);
+      const sw = e.target.previousElementSibling; if(sw) sw.style.background = GC_HEX[GC_COLOR[r.cat]] || 'transparent';
+    }
+  });
+  gcRows = [];
+}
+function gcPreview(){
+  const me = document.getElementById('gcMe').value, f = document.getElementById('gcFrom').value, t = document.getElementById('gcTo').value;
+  if(!f || !t || f > t){ toast('기간을 확인하세요.'); return; }
+  gcRows = gcBuild(me, f, t);
+  const WD = ['일','월','화','수','목','금','토'];
+  const cats = Object.keys(GC_COLOR);
+  document.getElementById('gcBody').innerHTML = gcRows.length ? `<table><tr><th>날짜</th><th>캘린더 제목</th><th>카테고리 (색상)</th></tr>` +
+    gcRows.map((r, i) => `<tr><td class="dt">${r.ds.slice(5)} (${WD[new Date(r.ds + 'T00:00:00').getDay()]})</td><td>${esc(r.summary)}</td>
+      <td><span class="sw" style="background:${GC_HEX[GC_COLOR[r.cat]] || 'transparent'}"></span><select data-gc-cat="${i}" class="${r.cat ? '' : 'need'}" title="${r.cat ? '카테고리' : '자동 분류가 안 됐습니다. 골라 주세요 (다음부터 기억)'}">
+        <option value="">선택…</option>${cats.map(c => `<option${c === r.cat ? ' selected' : ''}>${c}</option>`).join('')}</select></td></tr>`).join('') + `</table>`
+    : `<div class="empty">${esc(me)} 님의 ${f} ~ ${t} 확정 일정이 없습니다.</div>`;
+  const need = gcRows.filter(r => !r.cat).length;
+  gcStatus(`${gcRows.length}건 미리보기` + (need ? ` · 카테고리 선택 필요 ${need}건 (빨간 칸)` : ''), 0);
+}
+function gcIcs(){
+  if(!gcRows.length){ toast('먼저 미리보기를 하세요.'); return; }
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//dashboard-gcal//KR'];
+  const esc2 = v => String(v).replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;');
+  gcRows.forEach((r, i) => { const d = r.ds.replace(/-/g,'');
+    L.push('BEGIN:VEVENT', `UID:asched-${r.ds}-${i}@dashboard`, `DTSTART;TZID=Asia/Seoul:${d}T090000`, `DTEND;TZID=Asia/Seoul:${d}T180000`,
+      'SUMMARY:' + esc2(r.summary), 'DESCRIPTION:' + GC_MARK, 'END:VEVENT'); });
+  L.push('END:VCALENDAR');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([L.join('\r\n')], {type:'text/calendar'}));
+  a.download = `audit_schedule_${gcRows[0].ds}_${gcRows[gcRows.length-1].ds}.ics`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function gcLoadGis(){
+  if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client';
+    sc.onload = res; sc.onerror = () => rej(new Error('구글 로그인 스크립트를 불러오지 못했습니다')); document.head.appendChild(sc); });
+}
+async function gcGetToken(){
+  if(gcToken && Date.now() < gcTokenExp - 60000) return gcToken;
+  if(!gcalCfg.clientId) throw new Error('설정에서 구글 OAuth 클라이언트 ID를 먼저 저장하세요');
+  await gcLoadGis();
+  return new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({client_id: gcalCfg.clientId,
+      scope: 'https://www.googleapis.com/auth/calendar.events',
+      callback: r => { if(r.error){ rej(new Error(r.error_description || r.error)); return; }
+        gcToken = r.access_token; gcTokenExp = Date.now() + (r.expires_in || 3600) * 1000; res(gcToken); },
+      error_callback: e => rej(new Error(e && e.type === 'popup_closed' ? '구글 로그인 창이 닫혔습니다' : '구글 로그인 실패: ' + (e && e.type || '')))});
+    tc.requestAccessToken({prompt: gcToken ? '' : 'consent'});
+  });
+}
+async function gcApi(method, path, body){
+  const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/' + path, {method,
+    headers: {'Authorization': 'Bearer ' + gcToken, 'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  if(method === 'DELETE' && (r.status === 204 || r.status === 410)) return null;
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  return j;
+}
+async function gcRun(){
+  if(gcBusy) return;
+  if(!gcRows.length){ toast('먼저 미리보기를 하세요.'); return; }
+  const need = gcRows.filter(r => !r.cat).length;
+  if(need){ toast(`카테고리를 고르지 않은 일정이 ${need}건 있습니다 (빨간 칸).`); return; }
+  const f = document.getElementById('gcFrom').value, t = document.getElementById('gcTo').value;
+  if(!confirm(`${f} ~ ${t} 기간의 「${GC_MARK}」 일정을 지우고 ${gcRows.length}건을 새로 넣습니다.\n(태그 없는 개인 일정은 건드리지 않습니다) 진행할까요?`)) return;
+  gcBusy = true;
+  try{
+    gcStatus('구글 로그인 확인 중…', 2);
+    await gcGetToken();
+    // 사용자가 고른 카테고리는 기억해 둔다 (스킬의 EXCEPTIONS 와 같은 역할)
+    let learned = 0; gcalCfg.exceptions = gcalCfg.exceptions || {};
+    gcRows.forEach(r => { if(r.cat !== r.auto && r.cat !== '휴일'){ gcalCfg.exceptions[r.raw] = r.cat; learned++; } });
+    if(learned) gcSaveCfg();
+    gcStatus('기존 자동생성 일정 찾는 중…', 5);
+    const tMin = f + 'T00:00:00+09:00', tMax = dstr(new Date(new Date(t + 'T00:00:00').getTime() + 86400000)) + 'T00:00:00+09:00';
+    let old = [], pageToken = '';
+    do{
+      const q = new URLSearchParams({timeMin:tMin, timeMax:tMax, singleEvents:'true', maxResults:'2500', q:GC_MARK});
+      if(pageToken) q.set('pageToken', pageToken);
+      const j = await gcApi('GET', 'events?' + q.toString());
+      old = old.concat((j.items || []).filter(x => (x.description || '').includes(GC_MARK)));
+      pageToken = j.nextPageToken || '';
+    } while(pageToken);
+    const total = old.length + gcRows.length; let done = 0;
+    for(const x of old){
+      await gcApi('DELETE', 'events/' + encodeURIComponent(x.id));
+      done++; gcStatus(`삭제 중 ${done}/${old.length}`, 5 + done / total * 95);
+    }
+    let made = 0;
+    for(const r of gcRows){
+      await gcApi('POST', 'events', {summary: r.summary, description: GC_MARK, colorId: GC_COLOR[r.cat],
+        start: {dateTime: r.ds + 'T09:00:00', timeZone: 'Asia/Seoul'}, end: {dateTime: r.ds + 'T18:00:00', timeZone: 'Asia/Seoul'}});
+      made++; done++; gcStatus(`생성 중 ${made}/${gcRows.length}`, 5 + done / total * 95);
+    }
+    gcStatus(`완료 (100%) — 삭제 ${old.length}건 · 생성 ${made}건` + (learned ? ` · 카테고리 ${learned}건 기억` : ''), 100);
+    toast(`구글 캘린더 반영 완료: 삭제 ${old.length}건, 생성 ${made}건`);
+  }catch(err){
+    console.error(err); gcStatus('실패: ' + err.message, 0); toast('캘린더 반영 실패: ' + err.message);
+  }finally{ gcBusy = false; }
+}
+function gcClick(e){
+  const id = e.target.id;
+  if(id === 'gcOv' || id === 'gcClose'){ if(!gcBusy) document.getElementById('gcOv').remove(); return; }
+  if(id === 'gcCfgBtn'){ document.getElementById('gcCfg').classList.toggle('hide'); return; }
+  if(id === 'gcCidSave'){
+    const v = document.getElementById('gcCid').value.trim();
+    if(!/\.apps\.googleusercontent\.com$/.test(v)){ toast('클라이언트 ID 형식이 아닙니다 (…apps.googleusercontent.com)'); return; }
+    gcalCfg.clientId = v; gcToken = null; gcSaveCfg(); document.getElementById('gcCfg').classList.add('hide'); toast('저장했습니다.'); return;
+  }
+  if(id === 'gcPrev'){ gcPreview(); return; }
+  if(id === 'gcIcs'){ gcIcs(); return; }
+  if(id === 'gcRun'){ gcRun(); return; }
+}
+grid.addEventListener('click', e => { if(e.target.id === 'gcOpen') gcOpen(); });
 
 const RENDER = {
   'worklog-entry': renderTodos, 'worktime': renderWorktime,
@@ -2542,6 +2780,7 @@ async function handleAuth(user){
     toast('데이터를 불러오지 못했습니다. 기존 데이터 보호를 위해 저장을 막습니다.');
   }
   records = data.records || {};
+  gcalCfg = data.gcal || {};
   projects = Array.isArray(data.projects) ? data.projects : [];
   const pl = data.planner || {};
   plan = {projects: pl.projects || [], members: pl.members || [], events: pl.events || {}};
